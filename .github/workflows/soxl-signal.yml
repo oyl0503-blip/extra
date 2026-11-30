@@ -1,0 +1,25 @@
+name: SOXL signal
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"   # 미국장 마감 후 (서머타임/표준시 모두 마감 뒤)
+  workflow_dispatch:
+    inputs:
+      always_send:
+        description: "신호 변화가 없어도 현재 상태 전송"
+        type: boolean
+        default: true
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python soxl_signal.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALWAYS_SEND: ${{ inputs.always_send && '1' || '0' }}
