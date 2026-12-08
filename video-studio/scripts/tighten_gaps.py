@@ -1,10 +1,10 @@
-"""자막이 없는 빈 구간(앞 자막 끝~다음 자막 시작)과 자막 안의 긴 쉼(0.6초 이상)을 영상에서 잘라 내고, 자막 시간을 다시 맞춘다.
+"""자막이 없는 빈 구간(앞 자막 끝~다음 자막 시작)과 자막 안(문장 중간 단어 사이)의 쉼(0.4초 이상, 0.2초만 남김)을 영상에서 잘라 내고, 자막 시간을 다시 맞춘다.
 사용: python tighten_gaps.py 컷영상.mp4 자막.txt 출력영상.mp4 출력자막.txt   (자막: 편집기 형식 'm:ss.s ~ m:ss.s')
 - 조용한 구간(-19.5dB 미만)만 잘라서 말소리는 안 잘린다. 양쪽에 0.07초 여유를 남긴다.
 - 잘라 낸 뒤에도 남는 틈은 앞 자막 끝을 다음 자막 시작까지 늘려서 자막이 항상 떠 있게 한다."""
 import sys, re, subprocess, numpy as np
 vid, src, ovid, odst = sys.argv[1:5]
-TH, MARG, MIN_GAP, MIN_IN = -19.5, 0.07, 0.12, 0.6
+TH, MARG, MIN_GAP, MIN_IN = -19.5, 0.07, 0.12, 0.4
 x = np.frombuffer(subprocess.run(["ffmpeg","-loglevel","error","-i",vid,"-vn","-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout, dtype=np.float32)
 DUR = len(x)/16000
 def db(t):
