@@ -101,11 +101,10 @@ def layer(kind, t):
                 label(L, TXT["lose"][i][CN], cx, cy + 88, S, a=min(1, sc) * a)
             if fall > 0 and a > 0:
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
-    elif kind == "hook":      # 시작 3초 안 후킹: AI로 그린 아기 천사(글자 없음), 통통 튀며 등장 + 살짝 둥실
-        sc = pop(t / 0.5); fl = math.sin(t * 4.0) * 5 * min(1, t)
+    elif kind == "hook":      # 시작 3초 안 후킹: AI로 그린 아기 천사(글자 없음), 통통 튀며 등장만(둥둥·기울임 없음)
+        sc = pop(t / 0.5); fl = 0   # 후킹 그래픽은 둥둥 효과 없이 가만히(사용자 요청)
         im = ANGEL.resize((max(2, int(ANGEL.width * 215 / ANGEL.height * sc * S)), max(2, int(215 * sc * S))), Image.LANCZOS)
-        im = im.rotate(4 * math.sin(t * 3.2) * min(1, t), resample=Image.BICUBIC, expand=True)
-        sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
+                sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
         x, y = int(W * S / 2 - im.width / 2), int((905 + fl) * S - im.height / 2)
         L.alpha_composite(sh, (x, y + 6 * S)); L.alpha_composite(im, (x, y))
     else:
