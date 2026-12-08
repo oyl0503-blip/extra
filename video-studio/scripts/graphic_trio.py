@@ -11,7 +11,7 @@ FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-R
 IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
 ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery", "halo")}
 ANGEL = Image.open("그래픽/angel_baby.png").convert("RGBA")   # 후킹용 AI 아기 천사(사용자 제공)
-SZ = 118; CY = 790; XS = [150, 360, 570]
+SZ = 118; CY = 790; XS = [185, 360, 535]
 YEL = (246, 250, 115, 255)
 DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2, "hook": 2.6}
 TXT = {
