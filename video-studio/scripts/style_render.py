@@ -97,6 +97,8 @@ def brush_layer(progress):
 
 # ---- 제목 레이어 (타이핑) ----
 ft = font("font_B.ttf", TITLE_SIZE)
+if ft.getlength(T1) > 660:                     # 제목이 화면보다 넓으면(한자 등) 폭에 맞춰 글자 크기를 줄임
+    ft = font("font_B.ttf", int(TITLE_SIZE * 660 / ft.getlength(T1)))
 total = len(T1) + len(T2)
 def title_layer(n_chars, cursor):
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
