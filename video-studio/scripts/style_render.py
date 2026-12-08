@@ -22,7 +22,7 @@ FD = "폰트/"
 # ---- 스타일 값 (레퍼런스 측정 기반) ----
 TITLE_SIZE, TITLE_SCALEX = int(os.environ.get("TITLE_SIZE", 98)), 1.0       # 느좋체 B 원형 그대로 (늘리기/외곽선 없음)
 TITLE_Y = (620, 710)
-CAP_SIZE, CAP_Y = 46, 730 + int((int(os.environ.get("TITLE_SIZE", 98)) - 98) * 0.8)   # 두 줄의 세로 중심 (제목을 키우면 배너도 같이 내려 여백 유지)
+CAP_SIZE, CAP_Y = 46, 730 + int((int(os.environ.get("TITLE_SIZE", 98)) - 98) * 0.8) + int(0.5 * (28 + 0.33 * (int(os.environ.get("TITLE_SIZE", 98)) - 98)))   # 제목-배너 간격을 기존의 1.5배로   # 두 줄의 세로 중심 (제목을 키우면 배너도 같이 내려 여백 유지)
 HAND_SIZE, HAND_ROT, HAND_POS = 50, 20, (215, 468)
 SUB_SIZE, SUB_Y = 34, 1000                # 조선굴림체, 하단 78%
 THUMB = 0.1                                   # 맨 앞 0.1초: 제목+캡션이 완성된 '썸네일 프레임'(업로드 때 썸네일로 잡힘)
