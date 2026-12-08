@@ -10,6 +10,7 @@ CN = os.environ.get("CN") == "1"
 FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
 ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery", "halo")}
+ANGEL = Image.open("그래픽/angel_baby.png").convert("RGBA")   # 후킹용 AI 아기 천사(사용자 제공)
 SZ = 118; CY = 790; XS = [150, 360, 570]
 YEL = (246, 250, 115, 255)
 DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2, "hook": 2.6}
@@ -100,13 +101,13 @@ def layer(kind, t):
                 label(L, TXT["lose"][i][CN], cx, cy + 88, S, a=min(1, sc) * a)
             if fall > 0 and a > 0:
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
-    elif kind == "hook":      # 시작 3초 안 후킹: 날개+빛나는 천사 고리 그래픽(글자 없음)
-        sc = pop(t / 0.5); fl = math.sin(t * 4.5) * 5 * min(1, t)
-        ang = angel(S)
-        w = int(300 * sc * S); im = ang.resize((w, int(w * ang.height / ang.width)), Image.LANCZOS)
-        a = min(1.0, t / 0.2)
-        if a < 1: im.putalpha(im.split()[3].point(lambda v: int(v * a)))
-        L.alpha_composite(im, (int(W * S / 2 - im.width / 2), int((880 + fl) * S - im.height / 2)))
+    elif kind == "hook":      # 시작 3초 안 후킹: AI로 그린 아기 천사(글자 없음), 통통 튀며 등장 + 살짝 둥실
+        sc = pop(t / 0.5); fl = math.sin(t * 4.0) * 5 * min(1, t)
+        im = ANGEL.resize((max(2, int(ANGEL.width * 215 / ANGEL.height * sc * S)), max(2, int(215 * sc * S))), Image.LANCZOS)
+        im = im.rotate(4 * math.sin(t * 3.2) * min(1, t), resample=Image.BICUBIC, expand=True)
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
+        x, y = int(W * S / 2 - im.width / 2), int((885 + fl) * S - im.height / 2)
+        L.alpha_composite(sh, (x, y + 6 * S)); L.alpha_composite(im, (x, y))
     else:
         bx, by = 160, 800
         sc = pop(t / 0.4); full = ease((t - 0.8) / 0.3)
