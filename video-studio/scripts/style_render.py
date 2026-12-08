@@ -1,7 +1,7 @@
 """레퍼런스 스타일 입히기: 타이핑 제목 + 손글씨 + 체크 붓터치 + 하단 자막.
 사용: python style_render.py 입력.mp4 자막.srt 출력.mp4 [제목] [아래캡션] [빙산시작초] [벽돌시작초] [공시작초]
 """
-import sys, re, subprocess, random, math
+import os, sys, re, subprocess, random, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 SRC, SRT, OUT = sys.argv[1:4]
@@ -13,6 +13,8 @@ GFX_T0 = _f(6)   # 모션그래픽(암묵지 빙산) 시작 시간(초). 없으�
 sys.path.insert(0, "scripts"); import graphic_tacit as GFX, graphic_bricks as BRK, graphic_balls as BAL
 BAL_T0 = _f(8)
 import graphic_bricks3d as BRK3, graphic_typo as TYPO
+import graphic_trio as GT
+TRIO = [(s.split(":")[0], float(s.split(":")[1])) for s in os.environ.get("TRIO", "").split(",") if s]
 BRK3_T0 = _f(9); TYPO_T0 = _f(10)   # 3D 벽돌 / 모션 타이포(암묵지) 시작 시간   # '문자/언어 공' 그래픽 시작 시간(초)
 BRK_T0 = _f(7)   # '경험 벽돌 쌓기' 그래픽 시작 시간(초)
 W, H, FPS = 720, 1280, 30
@@ -257,6 +259,9 @@ for i in range(nf):
     if b3 is not None: gl = b3 if gl is None else Image.alpha_composite(gl, b3)
     ty = TYPO.layer(t - TYPO_T0) if TYPO_T0 is not None else None
     if ty is not None: gl = ty if gl is None else Image.alpha_composite(gl, ty)
+    for _k, _t0 in TRIO:                                  # 대본 설명 3D 이모지 그래픽(gain/lose/power), 환경변수 TRIO="gain:11.4,lose:20.9,power:29.8"
+        _l = GT.layer(_k, t - _t0)
+        if _l is not None: gl = _l if gl is None else Image.alpha_composite(gl, _l)
     bal = BAL.layer(t - BAL_T0) if BAL_T0 is not None else None
     if bal is not None: gl = bal if gl is None else Image.alpha_composite(gl, bal)
     if gl is not None: key = key + (i,)
