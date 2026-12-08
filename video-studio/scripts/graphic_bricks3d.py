@@ -8,7 +8,9 @@ CX, BOTTOM = 410, 910
 DROPS = [0.0, 0.4, 0.8, 1.2]
 OFFS = [0, 3, -3, 2]
 BRICK = Image.open("그래픽/3d/brick_3d.png").convert("RGBA").resize((SZ, SZ), Image.LANCZOS)
-FONT = "폰트/Griun_MyoeunHeullim-Rg.ttf"
+import os
+CN = os.environ.get("CN") == "1"
+FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 def bounce(x):
     if x <= 0: return 1.0
     if x < 0.6: y = x / 0.6; return 1 - y * y
@@ -32,7 +34,7 @@ def layer(t):
         if a < 1: img.putalpha(img.split()[3].point(lambda v: int(v * a))); sh.putalpha(sh.split()[3].point(lambda v: int(v * a)))
         L.alpha_composite(sh, (int(x0 * S), int((y + 6) * S))); L.alpha_composite(img, (int(x0 * S), int(y * S)))
         tl = Image.new("RGBA", L.size, (0, 0, 0, 0)); d = ImageDraw.Draw(tl)
-        d.text(((x0 + SZ / 2) * S, (y + SZ / 2) * S), "경험", font=f, fill=(15, 15, 15, int(255 * a)), anchor="mm", stroke_width=4 * S, stroke_fill=(255, 255, 255, int(255 * a)))
+        d.text(((x0 + SZ / 2) * S, (y + SZ / 2) * S), "经验" if CN else "경험", font=f, fill=(15, 15, 15, int(255 * a)), anchor="mm", stroke_width=4 * S, stroke_fill=(255, 255, 255, int(255 * a)))
         L = Image.alpha_composite(L, tl)
     out = L.resize((W, H), Image.LANCZOS)
     if fade < 1: out.putalpha(out.split()[3].point(lambda v: int(v * fade)))

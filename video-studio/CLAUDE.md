@@ -139,3 +139,7 @@ FFmpeg, faster-whisper, rembg, yt-dlp, Playwright, Remotion, HyperFrames. Python
 
 ## 강조 효과음 번갈아쓰기 (사용자 요청, v44)
 - 노란 강조 효과음은 한 소리만 반복하면 지루하다 → `bub:bubbles-single2.wav`(물 거품)와 `bub:pop5.wav`(부드러운 뽁, CC0, 음량 1.6 — v45에서 키움)를 **강조 순서대로 번갈아** 쓴다. 통통 튀는 자막의 pop3/9/4/8은 그대로.
+
+## 중국어 버전 만드는 법 (v45_CN 기준)
+- 환경변수 `CN=1`로 `style_render.py`/`graphic_tacit.py`/`graphic_bricks3d.py`를 돌리면 폰트가 WenQuanYi Zen Hei(`/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc`)로 바뀌고 그래픽 글자도 중국어(经验, 隐性知识 등)로 나온다. 한국어 컷본·타이밍·효과음 이벤트를 그대로 쓰고 자막 txt만 중국어로 교체(같은 번호·시간). 통통 튀는 `{{}}`는 중국어에 띄어쓰기가 없으므로 **의미 단위로 공백을 넣어** 단어 수를 맞춘다(뽁 소리 개수와 일치). 강조 `<<>>`와 `@시각`은 그대로 옮긴다. 제목 글자 수가 바뀌면 타자음 개수도 맞춘다(6글자면 6번). 한자 폭이 넓어 그래픽 글자는 길이를 줄인다. 마침표·쉼표(，。)는 쓰지 않는다. 번역문 파일은 `완성본/…_CN.txt`.
+- 더 예쁜 중국어 폰트(상업 이용 가능, 예: Noto Sans SC, 站酷)를 받으면 `CN_FONT`만 바꾸면 된다.

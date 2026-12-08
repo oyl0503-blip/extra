@@ -27,7 +27,10 @@ THUMB = 0.1                                   # 맨 앞 0.1초: 제목+캡션이
 T_START, T_TYPE_END, T_END = 0.1, 1.45, 3.15
 random.seed(7)
 
-def font(f, s): return ImageFont.truetype(FD + f, s)
+import os
+CN = os.environ.get("CN") == "1"      # 중국어(샤오홍슈) 버전: 한글 폰트 대신 중국어 폰트
+CN_FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+def font(f, s): return ImageFont.truetype(CN_FONT if CN else FD + f, s)
 
 def shadow(layer, blur, off=(0, 0), gain=1.0):
     """(구버전 호환) 단일 후광"""
