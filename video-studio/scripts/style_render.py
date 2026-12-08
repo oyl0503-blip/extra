@@ -164,7 +164,7 @@ def parse_srt(p):
     return cues
 cues = parse_srt(SRT); fs = font("ChosunGu.ttf", SUB_SIZE)
 _sub = {}
-def bounce_layer(full, tt, dur):
+def bounce_layer(full, tt, dur, emph=False):
     """단어가 하나씩 위에서 통통 튀며 떨어지고(스프링 오버슈트), 다 나온 뒤에도 살짝 출렁인다. tt=자막이 뜬 뒤 경과 초"""
     words = full.split(" "); n = len(words); step = min(0.32, 0.8 * dur / max(1, n)); x0 = 360 - fs.getlength(full) / 2
     acc = Image.new("L", (W, H), 0); pos = 0
@@ -179,7 +179,7 @@ def bounce_layer(full, tt, dur):
         if sc != 1.0: wm = wm.resize((max(2, int(wm.width * sc)), max(2, int(wm.height * sc))), Image.LANCZOS)
         if al < 1: wm = wm.point(lambda v, a=al: int(v * a))
         m = Image.new("L", (W, H), 0); m.paste(wm, (int(wx - wm.width / 2), int(SUB_Y + dy - wm.height / 2))); acc = ImageChops.lighter(acc, m)
-    Lw = Image.new("RGBA", (W, H), (255, 255, 255, 0)); Lw.putalpha(acc)
+    Lw = Image.new("RGBA", (W, H), (EMPH if emph else (255, 255, 255)) + (0,)); Lw.putalpha(acc)   # 강조 줄이면 노란색
     return outline_halo(Lw, [(4, 6, 0.85)])
 EMPH = (246, 250, 115)                       # 강조 단어 색: 캡션과 같은 연노랑
 def parse_emph(txt):
@@ -241,7 +241,9 @@ for i in range(nf):
             t_on = _t if _t is not None else c[0]
             pk = -1.0 if t < t_on else ((t - t_on) / POP_T if t - t_on <= POP_T else 2.0)
     if sub and sub.startswith("{{"):          # 글자가 주루룩 나오는 자막
-        sub = ("bounce", sub[2:-2], round(t - c[0], 3), round(c[1] - c[0], 3))
+        _in = sub[2:-2]; _em = "<<" in _in; pk = 0.0
+        _in = re.sub(r"<<|>>|@[\d.]+", "", _in)
+        sub = ("bounce", _in, round(t - c[0], 3), round(c[1] - c[0], 3), _em)
     if t < THUMB:
         key = (("t", total, False), 1.0, None, 0.0); sub = None
     elif T_START <= t < T_END:
