@@ -32,7 +32,7 @@ for i in range(len(B) - 1):                 # 자막 사이 빈 구간
         for a, b in quiet_runs(e, s):
             a2, b2 = a + MARG, b - MARG
             if b2 - a2 > MIN_GAP: cuts.append((round(a2, 2), round(b2, 2), f"{B[i][0]}→{B[i+1][0]}번 사이"))
-for c in B:                                 # 자막 안의 긴 쉼
+for c in B[:-1]:                              # 자막 안의 긴 쉼 (마지막 자막은 말끝 보호를 위해 제외)
     for a, b in quiet_runs(c[1] + 0.15, c[2] - 0.1):
         if b - a >= MIN_IN: cuts.append((round(a + 0.1, 2), round(b - 0.1, 2), f"{c[0]}번 자막 안"))
 cuts.sort()

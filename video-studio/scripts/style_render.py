@@ -190,9 +190,9 @@ def parse_emph(txt):
     return plain + txt[pos:], spans
 POP_T = 0.4
 REV_T = 0.5                                  # 글자가 주루룩 나오는 데 걸리는 시간
-def pop_scale(dt):                           # 강조 단어가 톡 커졌다 돌아오는 정도(0.4초, 최대 1.196배)
+def pop_scale(dt):                           # 강조 단어가 톡 커졌다 돌아오는 정도(0.4초, 최대 1.137배)
     if dt < 0 or dt > POP_T: return 1.0
-    return 1.0 + 0.196 * math.sin(dt / POP_T * math.pi)
+    return 1.0 + 0.137 * math.sin(dt / POP_T * math.pi)
 def seg_mask(seg_txt, x, scale=1.0):
     m = Image.new("L", (W, H), 0); w = int(fs.getlength(seg_txt)) + 40; mm = Image.new("L", (w, int(fs.size * 1.5)), 0)
     ImageDraw.Draw(mm).text((20, mm.height // 2), seg_txt, font=fs, fill=255, anchor="lm")
