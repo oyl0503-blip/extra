@@ -9,10 +9,10 @@ W, H = 720, 1280
 CN = os.environ.get("CN") == "1"
 FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
-ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery")}
+ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery", "halo")}
 SZ = 118; CY = 790; XS = [150, 360, 570]
 YEL = (246, 250, 115, 255)
-DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2}
+DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2, "hook": 2.6}
 TXT = {
  "gain": [("육체", "身体"), ("정신", "精神"), ("금전", "金钱")],
  "lose": [("시간", "时间"), ("정신 여유", "心理余裕"), ("금전", "金钱")],
@@ -67,6 +67,22 @@ def layer(kind, t):
                 label(L, TXT["lose"][i][CN], cx, cy + 88, S, a=min(1, sc) * a)
             if fall > 0 and a > 0:
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
+    elif kind == "hook":      # 시작 3초 안 후킹: 😇 + "나는 착한 사람?" (착한 사람에 노란 형광펜)
+        sc = pop(t / 0.45); ix, iy = 190, 885
+        paste_icon(L, ICONS["halo"], ix, iy - 8 * math.sin(t * 5) * min(1, t), 140 * sc, S, rot=7 * math.sin(t * 4))
+        line, key = ("我是好人吗？", "好人") if CN else ("나는 착한 사람?", "착한 사람")
+        FS = 62; f = ImageFont.truetype(FONT, FS * S); cx = 470; ly = iy
+        lw = f.getlength(line); x0 = cx * S - lw / 2
+        k = ease((t - 0.7) / 0.35)
+        if k > 0:
+            a0 = line.index(key); kx0 = x0 + f.getlength(line[:a0]) - 8 * S; kw = f.getlength(key) + 16 * S
+            rnd = random.Random(9); y0 = (ly + 6) * S; y1 = y0 + 34 * S; x1 = kx0 + kw * k
+            pts = [(kx0, y0 + rnd.uniform(-2, 2) * S), (x1, y0 + rnd.uniform(-4, 2) * S), (x1 + rnd.uniform(-3, 4) * S, y1), (kx0 + 4 * S, y1 + rnd.uniform(-2, 3) * S)]
+            mk = Image.new("RGBA", L.size, (0, 0, 0, 0)); ImageDraw.Draw(mk).polygon(pts, fill=(246, 250, 115, 245)); L = Image.alpha_composite(L, mk)
+        s2 = pop((t - 0.35) / 0.4)
+        if s2 > 0:
+            f2 = ImageFont.truetype(FONT, max(2, int(FS * S * s2))); tl = Image.new("RGBA", L.size, (0, 0, 0, 0))
+            ImageDraw.Draw(tl).text((cx * S, ly * S), line, font=f2, fill=(15, 15, 15, 255), anchor="mm", stroke_width=4 * S, stroke_fill=(255, 255, 255, 255)); L = Image.alpha_composite(L, tl)
     else:
         bx, by = 160, 800
         sc = pop(t / 0.4); full = ease((t - 0.8) / 0.3)
