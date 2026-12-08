@@ -12,7 +12,7 @@ IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
 ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery")}
 SZ = 118; CY = 790; XS = [150, 360, 570]
 YEL = (246, 250, 115, 255)
-DUR = {"gain": 3.7, "lose": 5.4, "power": 2.3}
+DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2}
 TXT = {
  "gain": [("육체", "身体"), ("정신", "精神"), ("금전", "金钱")],
  "lose": [("시간", "时间"), ("정신 여유", "心理余裕"), ("금전", "金钱")],
