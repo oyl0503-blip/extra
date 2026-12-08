@@ -68,13 +68,13 @@ def layer(kind, t):
             if fall > 0 and a > 0:
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
     else:
-        bx, by = 190, 800
+        bx, by = 160, 800
         sc = pop(t / 0.4); full = ease((t - 0.8) / 0.3)
         paste_icon(L, ICONS["low_battery"], bx, by, 150 * sc, S, a=1 - full)
         if full > 0: paste_icon(L, ICONS["battery"], bx, by, 150 * (1 + 0.1 * math.sin(min(1, (t - 0.8) / 0.4) * math.pi)), S, a=full)
         # '체력에서 나오는 여유' 두 줄: 핵심 단어(체력, 여유)에 노란 형광펜
         lines = [("来自体力的", "体力", 0.65, 0.75), ("从容", "从容", 1.25, 1.4)] if CN else [("체력에서", "체력", 0.65, 0.75), ("나오는 여유", "여유", 1.25, 1.4)]
-        FS = 66; f = ImageFont.truetype(FONT, FS * S); cx = 492
+        FS = 66; f = ImageFont.truetype(FONT, FS * S); cx = 440
         for li, (line, key, tp, tm) in enumerate(lines):
             ly = by - 40 + li * 86
             lw = f.getlength(line); x0 = cx * S - lw / 2
