@@ -63,7 +63,7 @@ for e in json.load(open(ev)):
     x = x.astype(np.float32); x = x / (np.abs(x).max() + 1e-9) * 0.12 * g * 3.2       # 최대 약 -14dBFS
     i = int(t0 * SR); j = min(len(fx), i + len(x))
     if i < len(fx): fx[i:j] += x[:j - i]
-SFX_GAIN = 1.05                              # 효과음 전체 음량(사용자 요청: 5% 키움)
+SFX_GAIN = 1.155                              # 효과음 전체 음량(사용자 요청: 5% 키움)
 a += (fx * SFX_GAIN)[:, None]
 a = np.clip(a, -1, 1)
 p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-i", vid, "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-map", "0:v", "-map", "1:a",
