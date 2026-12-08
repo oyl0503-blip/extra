@@ -106,7 +106,7 @@ def layer(kind, t):
         im = ANGEL.resize((max(2, int(ANGEL.width * 215 / ANGEL.height * sc * S)), max(2, int(215 * sc * S))), Image.LANCZOS)
         im = im.rotate(4 * math.sin(t * 3.2) * min(1, t), resample=Image.BICUBIC, expand=True)
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
-        x, y = int(W * S / 2 - im.width / 2), int((885 + fl) * S - im.height / 2)
+        x, y = int(W * S / 2 - im.width / 2), int((905 + fl) * S - im.height / 2)
         L.alpha_composite(sh, (x, y + 6 * S)); L.alpha_composite(im, (x, y))
     else:
         bx, by = 160, 800
