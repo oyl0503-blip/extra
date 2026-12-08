@@ -162,3 +162,10 @@ FFmpeg, faster-whisper, rembg, yt-dlp, Playwright, Remotion, HyperFrames. Python
 
 ## 중국어 폰트 (사용자 확정: 2번)
 - **站酷快乐体(ZCOOL KuaiLe, 구글 폰트 OFL = 상업 이용 가능)** 를 중국어 버전의 제목·캡션·자막·그래픽 글자 전부에 쓴다. 파일 `폰트/ZCOOLKuaiLe-Regular.ttf`(저장소에는 안 올림 → 없으면 받는다: `curl -L -o 폰트/ZCOOLKuaiLe-Regular.ttf https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf`). `style_render.py`·`graphic_tacit.py`·`graphic_bricks3d.py`·`graphic_trio.py`의 `CN=1` 분기가 이 경로를 쓴다. 현재 적용본: 원본_02 v9_CN, 고수 영상 v47_CN.
+
+## 릴스 캡션 관리 페이지 (사용자 요청)
+- 캡션은 **한 페이지에서 관리**한다: artifact `릴스 캡션 관리`(slug `a4621c62-b8d6-4d82-a665-4b772bba20b1`, https://claude.ai/artifact/MJKyXz8G7z8BEfRDANHAJc). 소스는 `scripts/captions_page.html`.
+- **새 영상을 완성할 때마다** 이 페이지의 `VIDEOS` 배열 맨 위에 카드를 추가해 다시 게시한다(기존 `id`는 바꾸지 않는다: 사용자가 고친 한국 캡션이 id로 저장됨).
+  - 🇰🇷 **한국 릴스(인스타)**: 캡션 초안(본문 + 해시태그). 사용자가 페이지에서 **복사·직접 수정** 가능(수정은 브라우저에 자동 저장, '처음으로 되돌리기' 있음).
+  - 🇨🇳 **중국 릴스(샤오홍슈)**: **바로 복붙 가능한 제목(20자 이내)+본문+해시태그**(복사 버튼), 그 아래 접이식으로 **한국어 해석**(사용자 확인용, 번역 안내 포함).
+- 이 페이지 이후로는 채팅에 캡션 전문을 쓰지 않고 "페이지에 추가했어요"와 링크 + 한 줄 요약만 알린다(사용자가 요청하면 채팅에도).
