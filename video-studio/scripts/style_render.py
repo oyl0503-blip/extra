@@ -31,7 +31,7 @@ random.seed(7)
 
 import os
 CN = os.environ.get("CN") == "1"      # 중국어(샤오홍슈) 버전: 한글 폰트 대신 중국어 폰트
-CN_FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+CN_FONT = "폰트/ZCOOLKuaiLe-Regular.ttf"
 def font(f, s): return ImageFont.truetype(CN_FONT if CN else FD + f, s)
 
 def shadow(layer, blur, off=(0, 0), gain=1.0):

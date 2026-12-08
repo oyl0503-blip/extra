@@ -7,7 +7,7 @@ import os, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H = 720, 1280
 CN = os.environ.get("CN") == "1"
-FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
+FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
 ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery")}
 SZ = 118; CY = 790; XS = [150, 360, 570]

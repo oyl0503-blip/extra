@@ -10,7 +10,7 @@ OFFS = [0, 3, -3, 2]
 BRICK = Image.open("그래픽/3d/brick_3d.png").convert("RGBA").resize((SZ, SZ), Image.LANCZOS)
 import os
 CN = os.environ.get("CN") == "1"
-FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
+FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 def bounce(x):
     if x <= 0: return 1.0
     if x < 0.6: y = x / 0.6; return 1 - y * y

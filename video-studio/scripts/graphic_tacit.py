@@ -9,7 +9,7 @@ CX0, CY0, CW, CH = 50, 715, 620, 240          # 카드 위치/크기
 WATER = 82                                   # 카드 안 수면 높이
 import os
 CN = os.environ.get("CN") == "1"
-def F(s): return ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc" if CN else FD + "Griun_MyoeunHeullim-Rg.ttf", s)
+def F(s): return ImageFont.truetype("폰트/ZCOOLKuaiLe-Regular.ttf" if CN else FD + "Griun_MyoeunHeullim-Rg.ttf", s)
 def ease(x): x = max(0, min(1, x)); return 1 - (1 - x) ** 3
 def pop(x):                                    # 살짝 튀어나왔다 자리잡는 효과
     x = max(0, min(1, x)); return 1 + 0.18 * math.sin(x * math.pi) * (1 - x) if x < 1 else 1

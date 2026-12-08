@@ -159,3 +159,6 @@ FFmpeg, faster-whisper, rembg, yt-dlp, Playwright, Remotion, HyperFrames. Python
 - **제목 크기는 환경변수 `TITLE_SIZE`**(기본 98). 짧은 제목은 키워서(예: 128) 쓰고, **글자를 키우면 캡션 배너도 같이 내려 여백을 맞춘다**(`CAP_Y`가 자동으로 +0.8×증가분). 원본_02는 128.
 - 말 사이 긴 공백(게… 뒤 0.8초)과 늘어지는 발음("누군가를~")은 RMS로 위치를 찾아 컷하되, 후보를 여러 개 만들어 **재받아쓰기로 말이 안 깨지는 컷 위치**를 고른다. 컷 뒤에는 `@시각`·그래픽 시작·효과음 시간을 같은 만큼 당긴다(`r(t)=t-Σ컷겹침`).
 - 원본_02 중국어 버전(v8_CN): 제목 "真正善良的人的特点"(CN은 `TITLE_SIZE=100`, 긴 제목은 폭 660px에 맞춰 자동 축소), 캡션 "韩国牙医坦白说", 타자음 9번. 렌더 `CN=1 TITLE_SIZE=100 TRIO=... python style_render.py ...`. 번역문은 `완성본/원본_02_편집_v8_CN.txt`. 썸네일 프레임·그래픽·효과음은 한국어판과 동일.
+
+## 중국어 폰트 (사용자 확정: 2번)
+- **站酷快乐体(ZCOOL KuaiLe, 구글 폰트 OFL = 상업 이용 가능)** 를 중국어 버전의 제목·캡션·자막·그래픽 글자 전부에 쓴다. 파일 `폰트/ZCOOLKuaiLe-Regular.ttf`(저장소에는 안 올림 → 없으면 받는다: `curl -L -o 폰트/ZCOOLKuaiLe-Regular.ttf https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf`). `style_render.py`·`graphic_tacit.py`·`graphic_bricks3d.py`·`graphic_trio.py`의 `CN=1` 분기가 이 경로를 쓴다. 현재 적용본: 원본_02 v9_CN, 고수 영상 v47_CN.
