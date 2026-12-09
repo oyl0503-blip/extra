@@ -1,3 +1,8 @@
 node_modules/
 .venv/
 폰트/*.ttf
+레퍼런스/*.mp4
+레퍼런스/*.info.json
+원본/*.mp4
+원본/*.mov
+완성본/*.mp4
