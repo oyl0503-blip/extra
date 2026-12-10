@@ -55,13 +55,25 @@ for a, b in keep:
             segs.append((cur, min(s + tail_for(s), e - 0.05))); cur = e - HEAD_KEEP
     segs.append((cur, e0))
 
-fc = ""
-for k, (s, e) in enumerate(segs):
-    fc += (f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS[v{k}];"
-           f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(e-s-0.01,0):.3f}:d=0.01[a{k}];")
-fc += "".join(f"[v{k}][a{k}]" for k in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=1[v][a]"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-    "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out], check=True)
+import os, tempfile
+if os.environ.get("CUT_LOWMEM"):   # 긴 영상: 구간별로 따로 잘라 이어 붙임(메모리 절약)
+    d = tempfile.mkdtemp(); lst = os.path.join(d, "l.txt"); parts = []
+    for k, (s, e) in enumerate(segs):
+        pp = os.path.join(d, f"p{k:04d}.mp4"); parts.append(pp)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.3f}", "-i", src, "-t", f"{e-s:.3f}",
+            "-af", f"afade=t=in:d=0.01,afade=t=out:st={max(e-s-0.01,0):.3f}:d=0.01",
+            "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-r", "30",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", pp], check=True)
+    open(lst, "w").write("".join(f"file '{x}'\n" for x in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
+else:
+    fc = ""
+    for k, (s, e) in enumerate(segs):
+        fc += (f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS[v{k}];"
+               f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(e-s-0.01,0):.3f}:d=0.01[a{k}];")
+    fc += "".join(f"[v{k}][a{k}]" for k in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=1[v][a]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out], check=True)
 tot = sum(e - s for s, e in segs)
 print(f"{len(segs)} clips, {tot:.1f}s (원본 {words[-1][1]:.1f}s+)")
 for s, e in segs: print(f"  {s:6.2f}-{e:6.2f}")
