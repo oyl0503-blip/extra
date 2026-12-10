@@ -49,6 +49,7 @@ segs = []
 for a, b in keep:
     s0, e0 = start_of(words[a][0]), end_of(words[b][0], words[b][1])
     e0 = plan.get("end_override", {}).get(str(b), e0)   # 특정 단어에서 끝나는 구간의 끝 시각을 직접 지정
+    s0 = plan.get("start_override", {}).get(str(a), s0)   # 특정 단어에서 시작하는 구간의 시작 시각을 직접 지정
     cur = s0
     for s, e in sil:                      # 구간 안 긴 정적은 짧게
         if s > cur + 0.05 and e < e0 and (e - s) > GAP_MAX:
