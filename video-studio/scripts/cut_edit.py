@@ -57,6 +57,8 @@ for a, b in keep:
     segs.append((cur, e0))
 
 import os, tempfile
+if os.environ.get("DUMP_SEGS"):          # 컷 구간(원본 시간)만 저장하고 끝냄 — 같은 컷을 다른 소리 버전 원본에 다시 입힐 때 사용
+    import json as _j; _j.dump([(round(s * 30) / 30, round(e * 30) / 30) for s, e in segs], open(os.environ["DUMP_SEGS"], "w")); sys.exit()
 if os.environ.get("CUT_LOWMEM"):   # 긴 영상: 한 번에 훑으며 필요한 구간만 고른다(메모리 절약, 소리·영상 어긋남 없음)
     # 구간 경계를 프레임(1/30초)에 맞추고, 소리는 32샘플 단위로 골라 영상과 정확히 같은 길이가 되게 한다
     segs = [(round(s * 30) / 30, round(e * 30) / 30) for s, e in segs]
