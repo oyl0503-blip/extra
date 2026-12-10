@@ -65,6 +65,15 @@ L = [sub_layer(c[2]) for c in cues]; E = end_layer(END_TXT)
 # 그래픽(3D 이모지): 환경변수 GFX='[[시작초, 길이초, "파일.png", 중심x, 중심y, 크기], ...]' — 톡 튀어나왔다가 가만히, 끝에 0.15초 사라짐
 import os, json, math
 GFX = [(g[0], g[1], Image.open("그래픽/3d/" + g[2]).convert("RGBA"), g[3], g[4], g[5]) for g in json.loads(os.environ.get("GFX", "[]"))]
+# 강조 표시(game_callout.py 로 만든 720x1280 투명 PNG): 환경변수 OVL='[[시작초, 길이초, "파일.png"], ...]' — 0.12초 페이드 인/아웃
+OVL = [(o[0], o[1], Image.open(o[2]).convert("RGBA")) for o in json.loads(os.environ.get("OVL", "[]"))]
+def ovl_draw(fr, t):
+    for t0, d, im in OVL:
+        u = t - t0
+        if not 0 <= u < d: continue
+        al = min(1, u / 0.12, (d - u) / 0.12)
+        if al < 1: im = im.copy(); im.putalpha(im.getchannel("A").point(lambda v: int(v * al)))
+        fr.alpha_composite(im)
 def gfx_draw(fr, t):
     for t0, d, im, cx, cy, sz in GFX:
         u = t - t0
@@ -85,10 +94,10 @@ while True:
     t = n / FPS; fr = None
     k = next((i for i, c in enumerate(cues) if c[0] <= t < c[1]), None)
     if k is None and t >= cues[-1][0]: k = len(cues) - 1          # 마지막 자막은 끝까지
-    if k is not None or t >= END_T0 or GFX:
+    if k is not None or t >= END_T0 or GFX or OVL:
         fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
         if k is not None: fr.alpha_composite(L[k], (0, SUB_CY - 40))
-        gfx_draw(fr, t)
+        gfx_draw(fr, t); ovl_draw(fr, t)
         if t >= END_T0: fr.alpha_composite(E, (0, END_CY - 100))
         buf = fr.convert("RGB").tobytes()
     enc.stdin.write(buf); n += 1
