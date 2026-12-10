@@ -19,7 +19,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outl
 .stat{font-size:13px;color:var(--mute);margin-left:auto}
 main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
 .cue{display:grid;grid-template-columns:64px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
-.cue.gone{display:none}body.showgone .cue.gone{display:grid;opacity:.55}
+.cue.gone{display:none}
+#gonePanel{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+#gonePanel h2{font-size:15px;margin:0 0 4px}#gonePanel p{font-size:12px;color:var(--mute);margin:0 0 8px}
+.grow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.grow .gt{flex:1;white-space:pre-wrap}.grow .meta{width:64px;flex:none}
 .cue.changed{background:var(--chg);border-color:#e8d27a}
 .meta{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .meta b{display:block;font-size:16px;color:var(--ink)}
@@ -48,6 +51,7 @@ textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line)
 </header>
 <main>
   <div class="help">⏱ 글자를 넘기면 <b>자막 시간도 말하는 시점에 맞게 자동으로 조정</b>돼요("⏱ 자동 조정" 표시). 💡 <b>한 자막은 16글자 안쪽</b>이 보기 좋아요(레퍼런스 기준). 길면 넘기고 싶은 글자 <b>앞에 커서를 놓고 Enter</b>를 눌러 다음 자막으로 보내 주세요. (같은 자막 안에서 줄만 바꾸려면 Shift+Enter) 자막 <b>맨 앞에서 Backspace</b>를 누르면 그 자막이 앞 자막 뒤에 붙어요. <b>글자를 다 지운 자막 칸은 사라져요</b>(위의 '지운 자막 보기'로 다시 볼 수 있어요). 노랗게 칠해진 칸이 고친 자막이에요. 강조하고 싶은 줄은 <b>⭐ 강조</b>에 체크하세요(글자를 드래그해 둔 채 체크하면 그 단어만 노랗게 강조돼요). 다 고치셨으면 위의 <b>✅ 수정 완료</b>를 눌러서 채팅에 붙여넣어 주세요.</div>
+  <section id="gonePanel" hidden></section>
   <div id="list"></div>
   <section class="out">
     <h2 style="font-size:15px">✅ 수정본 (복사해서 채팅에 붙여넣기)</h2>
@@ -157,9 +161,24 @@ function retime(){
 }
 function syncGone(d, i){          // 글자를 다 지운 자막 칸은 숨김(입력 중인 칸은 그대로 둠)
   d.classList.toggle("gone", !cur[i].trim() && document.activeElement !== d.querySelector("textarea"));
-  const n = document.querySelectorAll(".cue.gone").length, b = document.getElementById("showGone");
-  b.hidden = n === 0 && !document.body.classList.contains("showgone");
-  b.textContent = document.body.classList.contains("showgone") ? "🙈 지운 자막 다시 숨기기" : "👀 지운 자막 " + n + "개 보기";
+  drawGone();
+}
+let goneOpen = false;
+function drawGone(){              // 지운 자막은 목록에 섞지 않고 따로 모아서, 지우기 전 글자와 '살리기' 버튼으로 보여 줌
+  const idx = []; [...list.children].forEach((d, i) => { if (d.classList.contains("gone")) idx.push(i); });
+  const b = document.getElementById("showGone"), p = document.getElementById("gonePanel");
+  if (!idx.length) goneOpen = false;
+  b.hidden = !idx.length; b.textContent = goneOpen ? "🙈 지운 자막 닫기" : "👀 지운 자막 " + idx.length + "개 보기";
+  p.hidden = !goneOpen; if (!goneOpen) return;
+  p.innerHTML = "<h2>🗑 지운 자막 " + idx.length + "개</h2><p>지우기 전 원래 글자예요. '살리기'를 누르면 제자리로 돌아와요</p>";
+  idx.forEach(i => {
+    const r = document.createElement("div"); r.className = "grow";
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = "#" + ORIG[i].n + " · " + fmt(ORIG[i].s);
+    const t = document.createElement("div"); t.className = "gt"; t.textContent = ORIG[i].t;
+    const k = document.createElement("button"); k.textContent = "↩︎ 살리기";
+    k.addEventListener("click", () => { setCue(i, ORIG[i].t); toast("#" + ORIG[i].n + " 자막을 살렸어요 😊"); });
+    r.append(m, t, k); p.appendChild(r);
+  });
 }
 function output(){
   const T = retime();
@@ -198,7 +217,7 @@ document.getElementById("done").addEventListener("click", async () => {
   btn.disabled = false;
 });
 document.getElementById("showGone").addEventListener("click", () => {
-  document.body.classList.toggle("showgone"); const d = list.children[0]; if (d) syncGone(d, 0);
+  goneOpen = !goneOpen; drawGone(); if (goneOpen) document.getElementById("gonePanel").scrollIntoView({behavior: "smooth", block: "center"});
 });
 document.getElementById("copy").addEventListener("click", async () => {
   const o = document.getElementById("out"); o.value = o.value;
