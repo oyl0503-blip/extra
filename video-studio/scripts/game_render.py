@@ -1,0 +1,82 @@
+"""치과의사 게임 시리즈 렌더: 게임 화면 아래 한 줄 자막(조선굴림체) + 엔딩 문구(느좋체 B).
+사용: python game_render.py 입력.mp4 자막.txt 출력.mp4 ["엔딩 문구"] [엔딩 시작초]
+  - 입력은 캡컷에서 배치가 끝난 720×1280 영상(검은 배경 + 제목 + 게임 화면 + 누끼 얼굴).
+  - 자막.txt: 편집기 형식 'm:ss.s ~ m:ss.s'. 이모지 👏 는 3D 이모지 그림으로 그린다.
+  - 엔딩 시작초를 안 주면 마지막 자막이 뜰 때부터 끝까지 띄운다."""
+import sys, re, subprocess
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+
+SRC, SUB, OUT = sys.argv[1:4]
+END_TXT = sys.argv[4] if len(sys.argv) > 4 else "다음이 궁금하면 팔로우.."
+W, H, FPS = 720, 1280, 30
+SUB_SIZE, SUB_CY, SUB_MAXW = 33, 876, 660        # 1편 실측: 글자 y 860~890
+END_SIZE, END_CY, END_MAXW = 96, 638, 560        # 게임 화면(y 438~842) 가운데
+EMOJI = {"👏": "그래픽/3d/clapping_hands_3d.png"}
+
+def tm(m, s): return int(m) * 60 + float(s)
+cues = []
+for b in open(SUB, encoding="utf-8").read().strip().split("\n\n"):
+    l = b.split("\n"); m = re.match(r"(\d+):([\d.]+)\s*~\s*(\d+):([\d.]+)", l[1])
+    cues.append((tm(m[1], m[2]), tm(m[3], m[4]), " ".join(l[2:])))
+END_T0 = float(sys.argv[5]) if len(sys.argv) > 5 else cues[-1][0]
+
+def runs(t):                                   # 글자/이모지 덩어리로 나눔
+    out, cur = [], ""
+    for ch in t:
+        if ch in EMOJI:
+            if cur: out.append(("t", cur)); cur = ""
+            out.append(("e", ch))
+        elif ch == "️": continue
+        else: cur += ch
+    if cur: out.append(("t", cur))
+    return out
+
+def sub_layer(t):
+    size = SUB_SIZE
+    while True:
+        f = ImageFont.truetype("폰트/ChosunGu.ttf", size); es = int(size * 1.15)
+        R = runs(t); w = sum(f.getlength(x) if k == "t" else es + 2 for k, x in R)
+        if w <= SUB_MAXW or size <= 22: break
+        size -= 1
+    mask = Image.new("L", (W, 80), 0); d = ImageDraw.Draw(mask); em = []
+    x = (W - w) / 2
+    for k, v in R:
+        if k == "t": d.text((x, 40), v, font=f, fill=255, anchor="lm"); x += f.getlength(v)
+        else: em.append((int(x + 1), 40 - es // 2, es, v)); x += es + 2
+    lay = Image.new("RGBA", (W, 80), (255, 255, 255, 0)); lay.putalpha(mask)
+    for ex, ey, s, v in em:
+        im = Image.open(EMOJI[v]).convert("RGBA").resize((s, s), Image.LANCZOS); lay.alpha_composite(im, (ex, ey))
+    return lay
+
+def end_layer(t):
+    size = END_SIZE
+    while ImageFont.truetype("폰트/font_B.ttf", size).getlength(t) > END_MAXW: size -= 2
+    f = ImageFont.truetype("폰트/font_B.ttf", size)
+    mask = Image.new("L", (W, 200), 0); ImageDraw.Draw(mask).text((W / 2, 100), t, font=f, fill=255, anchor="mm")
+    acc = Image.new("L", mask.size, 0)           # 글자 전체를 감싸는 검은 음영
+    for grow, blur, op in [(5, 6, 0.9), (2, 2, 1.0)]:
+        a = mask.filter(ImageFilter.MaxFilter(grow * 2 + 1)).filter(ImageFilter.GaussianBlur(blur)).point(lambda v, o=op: int(v * o))
+        acc = ImageChops.lighter(acc, a)
+    sh = Image.new("RGBA", mask.size, (0, 0, 0, 0)); sh.putalpha(acc)
+    tx = Image.new("RGBA", mask.size, (255, 255, 255, 0)); tx.putalpha(mask)
+    return Image.alpha_composite(sh, tx)
+
+L = [sub_layer(c[2]) for c in cues]; E = end_layer(END_TXT)
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", SRC, "-vf", f"scale={W}:{H},fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+    "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p",
+    "-c:a", "copy", "-shortest", OUT], stdin=subprocess.PIPE)
+n = 0
+while True:
+    buf = dec.stdout.read(W * H * 3)
+    if len(buf) < W * H * 3: break
+    t = n / FPS; fr = None
+    k = next((i for i, c in enumerate(cues) if c[0] <= t < c[1]), None)
+    if k is None and t >= cues[-1][0]: k = len(cues) - 1          # 마지막 자막은 끝까지
+    if k is not None or t >= END_T0:
+        fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
+        if k is not None: fr.alpha_composite(L[k], (0, SUB_CY - 40))
+        if t >= END_T0: fr.alpha_composite(E, (0, END_CY - 100))
+        buf = fr.convert("RGB").tobytes()
+    enc.stdin.write(buf); n += 1
+enc.stdin.close(); enc.wait(); print(n, "frames,", len(cues), "자막 →", OUT)

@@ -57,16 +57,15 @@ for a, b in keep:
     segs.append((cur, e0))
 
 import os, tempfile
-if os.environ.get("CUT_LOWMEM"):   # 긴 영상: 구간별로 따로 잘라 이어 붙임(메모리 절약)
-    d = tempfile.mkdtemp(); lst = os.path.join(d, "l.txt"); parts = []
-    for k, (s, e) in enumerate(segs):
-        pp = os.path.join(d, f"p{k:04d}.mp4"); parts.append(pp)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.3f}", "-i", src, "-t", f"{e-s:.3f}",
-            "-af", f"afade=t=in:d=0.01,afade=t=out:st={max(e-s-0.01,0):.3f}:d=0.01",
-            "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-r", "30",
-            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", pp], check=True)
-    open(lst, "w").write("".join(f"file '{x}'\n" for x in parts))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
+if os.environ.get("CUT_LOWMEM"):   # 긴 영상: 한 번에 훑으며 필요한 구간만 고른다(메모리 절약, 소리·영상 어긋남 없음)
+    # 구간 경계를 프레임(1/30초)에 맞추고, 소리는 32샘플 단위로 골라 영상과 정확히 같은 길이가 되게 한다
+    segs = [(round(s * 30) / 30, round(e * 30) / 30) for s, e in segs]
+    ex = "+".join(f"gte(t,{s-0.001:.4f})*lt(t,{e-0.001:.4f})" for s, e in segs)
+    fcl = (f"[0:v]fps=30,select='{ex}',setpts=N/30/TB[v];"
+           f"[0:a]aresample=48000,asetnsamples=n=32:p=0,aselect='{ex}',asetpts=N/SR/TB[a]")
+    ff = os.path.join(tempfile.mkdtemp(), "fc.txt"); open(ff, "w").write(fcl)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex_script", ff, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out], check=True)
 else:
     fc = ""
     for k, (s, e) in enumerate(segs):
