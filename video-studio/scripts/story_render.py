@@ -41,28 +41,43 @@ def put(buf, lay, al=1.0):
     fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
     if al < 1: lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
     fr.alpha_composite(lay); enc.stdin.write(fr.convert("RGB").tobytes())
-T = P["title"]; td = P.get("title_dur", 3.2); step = 0.75
-def title_layer(lines):                       # 계단식 배열(사용자 지정): 1·2줄은 왼쪽 맞춤, 마지막 줄은 첫 줄 오른쪽 끝에 맞춤
+T = P["title"]; td = P.get("title_dur", 3.2)
+def title_layer(lines):                       # 계단식 배열(사용자 지정): 1·2줄은 왼쪽 맞춤, 마지막 줄은 첫 줄 오른쪽 끝에 맞춤. lines = 지금까지 찍힌 글자(줄별)
     f = ImageFont.truetype(TITLE_FONT, TITLE_SIZE); w1 = max(f.getlength(l) for l in T[:-1]) if len(T) > 1 else f.getlength(T[0])
     x0 = (W - w1) / 2; lh = TITLE_SIZE * 1.3; y0 = TITLE_CY - lh * (len(T) - 1) / 2
     mask = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mask)
     for i, l in enumerate(lines):
-        if i == len(T) - 1 and len(T) > 1: d.text((x0 + w1, y0 + i * lh), l, font=f, fill=255, anchor="rm")
+        if i == len(T) - 1 and len(T) > 1: d.text((x0 + w1 - f.getlength(T[i]), y0 + i * lh), l, font=f, fill=255, anchor="lm")
         else: d.text((x0 + (TITLE_SIZE * 0.12 if i else 0), y0 + i * lh), l, font=f, fill=255, anchor="lm")
     tx = Image.new("RGBA", (W, H), (255, 255, 255, 0)); tx.putalpha(mask)
     return Image.alpha_composite(halo(mask, [(5, 9, 0.7), (2, 3, 0.85)]), tx)
-TL = [title_layer(T[:k + 1]) for k in range(len(T))]
+# 제목 타이핑(사용자 요청: 스토리텔링 릴스는 제목이 시작될 때 키보드 소리): 0.3초부터 글자당 0.09초, 줄 사이 0.18초 쉼, 글자마다 realkey
+KEYT = []; TYPED = []; tk = 0.3
+for li, l in enumerate(T):
+    for ci, ch in enumerate(l):
+        if ch != " ": KEYT.append(round(tk, 3)); TYPED.append((tk, T[:li] + [l[:ci + 1]])); tk += 0.09
+    tk += 0.18
+TLC = {}
+def tl(lines):
+    k = "|".join(lines)
+    if k not in TLC: TLC[k] = title_layer(lines)
+    return TLC[k]
 th = P.get("thumb", P["title_clip"]); thumb = next(frames(th[0], th[1], 0.1))
 for i, b in enumerate(frames(P["title_clip"][0], P["title_clip"][1], td)):
     t = i / FPS
-    if i < 3: put(thumb, TL[-1]); continue              # 맨 앞 0.1초 = 썸네일(제목이 완성된 예쁜 얼굴 장면) — 공용 규칙
-    k = min(len(T) - 1, int((t - 0.3) / step)) if t >= 0.3 else -1
-    if k < 0: enc.stdin.write(b)
-    else: put(b, TL[k])
+    if i < 3: put(thumb, tl(T)); continue              # 맨 앞 0.1초 = 썸네일(제목이 완성된 예쁜 얼굴 장면) — 공용 규칙
+    cur = [x[1] for x in TYPED if x[0] <= t + 1e-6]
+    if not cur: enc.stdin.write(b)
+    else: put(b, tl(cur[-1]))
 tt = td; log = []
 for it in P["items"]:
     n = len(it["t"].replace(" ", "").replace("\n", "")); dur = it.get("dur", round(0.85 + 0.06 * n, 2))
-    lay = text_layer(wrap(it["t"]), SUB_FONT, SUB_SIZE, SUB_CY, SUB_MAXW + 40, 1.35, [(4, 6, 0.8), (2, 2, 0.9)])
+    lay = text_layer(wrap(it["t"]), SUB_FONT, SUB_SIZE, SUB_CY, SUB_MAXW + 40, it.get("gap", 1.35), [(4, 6, 0.8), (2, 2, 0.9)])
     for i, b in enumerate(frames(it["clip"], it.get("ss", 0), dur)): put(b, lay, min(1, (i + 1) / 4))
     log.append(f"{tt:5.1f}~{tt + dur:5.1f}  {it['t']}"); tt += dur
-enc.stdin.close(); enc.wait(); print("\n".join(log)); print(f"총 {tt:.1f}초 → {OUT}")
+enc.stdin.close(); enc.wait(); print("\n".join(log))
+import os, sys
+ev = OUT + ".keys.json"; tmp = OUT + ".nosfx.mp4"; os.replace(OUT, tmp)
+json.dump([[t, "realkey"] for t in KEYT], open(ev, "w"))
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "add_sfx.py"), tmp, OUT, ev], check=True)
+os.remove(tmp); os.remove(ev); print(f"총 {tt:.1f}초, 타자음 {len(KEYT)}번 → {OUT}")
