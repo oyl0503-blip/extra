@@ -1,13 +1,13 @@
 """자기 이야기 릴스(Silent Film): 클립을 줄마다 하나씩 이어 붙이고, 가운데 작은 자막 + 느좋체 B 제목을 얹는다. 소리는 무음(음악은 업로드 때 넣음).
 사용: python story_render.py plan.json 출력.mp4
-plan: {"dir":"원본/폴더","title":["줄1","줄2","줄3"],"title_clip":["파일",시작초],"title_dur":3.2,
+plan: {"dir":"원본/폴더","title":["줄1","줄2","줄3"],"title_clip":["파일",시작초],"thumb":["파일",예쁜 얼굴 시각](생략 시 제목 클립 첫 장면),"title_dur":3.2,
        "items":[{"t":"자막","clip":"파일","ss":시작초,"dur":(생략 시 글자 수로 계산)}, ...]}"""
 import sys, json, subprocess, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 P = json.load(open(sys.argv[1], encoding="utf-8")); OUT = sys.argv[2]
 W, H, FPS = 720, 1280, 30
 SUB_FONT, SUB_SIZE, SUB_CY, SUB_MAXW = "폰트/ChosunGu.ttf", int(os.environ.get("SUB_SIZE", 30)), int(os.environ.get("SUB_CY", 640)), 580
-TITLE_FONT, TITLE_SIZE, TITLE_CY, TITLE_GAP = "폰트/font_B.ttf", int(os.environ.get("TITLE_SIZE", 92)), 600, 1.12
+TITLE_FONT, TITLE_SIZE, TITLE_CY, TITLE_GAP = "폰트/font_B.ttf", int(os.environ.get("TITLE_SIZE", 76)), 640, 1.12
 def halo(mask, rings):
     acc = Image.new("L", mask.size, 0)
     for grow, blur, op in rings:
@@ -42,9 +42,21 @@ def put(buf, lay, al=1.0):
     if al < 1: lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
     fr.alpha_composite(lay); enc.stdin.write(fr.convert("RGB").tobytes())
 T = P["title"]; td = P.get("title_dur", 3.2); step = 0.75
-TL = [text_layer(T[:k + 1] + [" "] * (len(T) - k - 1), TITLE_FONT, TITLE_SIZE, TITLE_CY, 600, TITLE_GAP, [(6, 8, 0.75), (2, 3, 0.9)]) for k in range(len(T))]
+def title_layer(lines):                       # 계단식 배열(사용자 지정): 1·2줄은 왼쪽 맞춤, 마지막 줄은 첫 줄 오른쪽 끝에 맞춤
+    f = ImageFont.truetype(TITLE_FONT, TITLE_SIZE); w1 = max(f.getlength(l) for l in T[:-1]) if len(T) > 1 else f.getlength(T[0])
+    x0 = (W - w1) / 2; lh = TITLE_SIZE * 1.3; y0 = TITLE_CY - lh * (len(T) - 1) / 2
+    mask = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mask)
+    for i, l in enumerate(lines):
+        if i == len(T) - 1 and len(T) > 1: d.text((x0 + w1, y0 + i * lh), l, font=f, fill=255, anchor="rm")
+        else: d.text((x0 + (TITLE_SIZE * 0.12 if i else 0), y0 + i * lh), l, font=f, fill=255, anchor="lm")
+    tx = Image.new("RGBA", (W, H), (255, 255, 255, 0)); tx.putalpha(mask)
+    return Image.alpha_composite(halo(mask, [(5, 9, 0.7), (2, 3, 0.85)]), tx)
+TL = [title_layer(T[:k + 1]) for k in range(len(T))]
+th = P.get("thumb", P["title_clip"]); thumb = next(frames(th[0], th[1], 0.1))
 for i, b in enumerate(frames(P["title_clip"][0], P["title_clip"][1], td)):
-    t = i / FPS; k = min(len(T) - 1, int((t - 0.15) / step)) if t >= 0.15 else -1
+    t = i / FPS
+    if i < 3: put(thumb, TL[-1]); continue              # 맨 앞 0.1초 = 썸네일(제목이 완성된 예쁜 얼굴 장면) — 공용 규칙
+    k = min(len(T) - 1, int((t - 0.3) / step)) if t >= 0.3 else -1
     if k < 0: enc.stdin.write(b)
     else: put(b, TL[k])
 tt = td; log = []
