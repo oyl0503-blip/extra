@@ -57,6 +57,7 @@ for li, l in enumerate(T):
     for ci, ch in enumerate(l):
         if ch != " ": KEYT.append(round(tk, 3)); TYPED.append((tk, T[:li] + [l[:ci + 1]])); tk += 0.09
     tk += 0.18
+td = round(KEYT[-1] + P.get("title_hold", 0.5), 2)      # 제목을 다 치면 0.5초만 보여 주고 바로 본문으로(사용자 요청: 제목→내용 여백 없이)
 TLC = {}
 def tl(lines):
     k = "|".join(lines)
