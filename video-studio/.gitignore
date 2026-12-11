@@ -8,3 +8,5 @@ node_modules/
 완성본/*.mp4
 폰트/*.otf
 작업/*.mp4
+원본/**/*.mp4
+원본/**/*.mov
