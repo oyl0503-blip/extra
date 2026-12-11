@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 P = json.load(open(sys.argv[1], encoding="utf-8")); OUT = sys.argv[2]
 W, H, FPS = 720, 1280, 30
 SUB_FONT, SUB_SIZE, SUB_CY, SUB_MAXW = "폰트/ChosunGu.ttf", int(os.environ.get("SUB_SIZE", 30)), int(os.environ.get("SUB_CY", 640)), 580
-TITLE_FONT, TITLE_SIZE, TITLE_CY, TITLE_GAP = "폰트/font_B.ttf", int(os.environ.get("TITLE_SIZE", 76)), 640, 1.12
+TITLE_FONT, TITLE_SIZE, TITLE_CY, TITLE_GAP = "폰트/font_B.ttf", int(os.environ.get("TITLE_SIZE", 104)), 640, 1.12
 def halo(mask, rings):
     acc = Image.new("L", mask.size, 0)
     for grow, blur, op in rings:
