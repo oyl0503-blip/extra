@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대본 편집기</title>
+<meta name="claude:search" content="릴스 대본을 줄 단위로 직접 고치는 편집 화면입니다. 제목과 자막 한 줄 한 줄을 수정하고, 줄을 추가하거나 지운 뒤 수정 완료를 누르면 영상에 반영됩니다. 대본 에디터, 스크립트 편집기와 비슷합니다.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mute:#76726a;--line:#e5e1d8;--accent:#e8b800;--ok:#2f8f5b;--warn:#c4521a;--chg:#fff7d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:rgba(246,244,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{font-size:18px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.stat{font-size:13px;color:var(--mute);margin-left:auto}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.cue{display:grid;grid-template-columns:64px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.cue.gone{display:none}
+#gonePanel{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+#gonePanel h2{font-size:15px;margin:0 0 4px}#gonePanel p{font-size:12px;color:var(--mute);margin:0 0 8px}
+.grow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.grow .gt{flex:1;white-space:pre-wrap}.grow .meta{width:64px;flex:none}
+.cue.changed{background:var(--chg);border-color:#e8d27a}
+.meta{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meta b{display:block;font-size:16px;color:var(--ink)}
+textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;line-height:1.5;background:#fff}
+.row{display:flex;gap:10px;align-items:center;margin-top:4px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.warn{color:var(--warn);font-weight:600}
+.reset{margin-left:auto;font-size:12px;padding:3px 9px}
+.prev{margin-top:6px;background:#2b2b2b;color:#fff;border-radius:8px;padding:8px 10px;text-align:center;font-size:15px;line-height:1.45;white-space:pre-line}
+.out{margin-top:24px}
+.out textarea{min-height:200px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.help{font-size:13px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+@media (max-width:520px){.cue{grid-template-columns:1fr}.meta b{display:inline;margin-right:6px}}
+.emph{font-size:13px;margin-right:10px;white-space:nowrap}.emw{font-size:12px;color:#8a6d00;margin-top:4px}.cue.emp{border-left:4px solid #f6d800}
+.sec{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;display:inline-block;margin-top:4px;background:#eee;color:#555}
+.sec.Problem{background:#ffe3df;color:#a3391f}.sec.Pursuit{background:#e3ecff;color:#2a4a9a}.sec.Payoff{background:#fff1b8;color:#7a5b00}.sec.성찰{background:#e2f4e6;color:#1f6b3a}.sec.CTA{background:#efe3ff;color:#5b2a9a}
+.row{display:flex;gap:6px;align-items:flex-start}.row textarea{flex:1}
+.mini{padding:4px 9px;font-size:13px;border-radius:8px}
+.scene{font-size:12px;color:var(--mute);margin-top:4px}
+#titleBox textarea{font-weight:700;font-size:17px;margin:3px 0}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:none;background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 대본 편집기</h1>
+  <div class="sub">문장을 원장님 말투로 고쳐 주세요. <b>Enter</b> = 아래에 새 줄, 글자를 다 지우면 그 줄은 빠져요.</div>
+  <div class="bar">
+    <button class="primary" id="done">✅ 수정 완료 (영상에 반영)</button>
+    <button id="copy">📋 대본 복사</button>
+    <button id="resetAll">↩︎ 전부 되돌리기</button>
+    <span class="stat" id="stat"></span>
+  </div>
+</header>
+<main>
+  <div class="help">💡 한 줄은 <b>12~20자</b>가 읽기 좋아요. 화면은 줄 순서대로 하나씩 붙어요. 줄을 추가하면 제가 어울리는 화면을 새로 골라 드려요. 고친 문장은 제가 문체 노트에 모아 두고 다음 대본부터 따라 써요.</div>
+  <div class="cue" id="titleBox" style="display:block"><div class="meta"><b>제목</b> (한 줄씩 등장)</div></div>
+  <div id="list"></div>
+  <section class="out"><h2 style="font-size:15px">✅ 수정본</h2><textarea id="out" readonly style="min-height:220px"></textarea></section>
+</main>
+<script>
+const ORIG = __DATA__;
+const KEY = "script-edit-" + ORIG.id;
+let cur = {title: ORIG.title.slice(), lines: ORIG.lines.map(l => ({sec: l.sec, t: l.t, scene: l.scene, o: l.t}))};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.title && s.lines) cur = s; } catch(e) {}
+const list = document.getElementById("list"), tb = document.getElementById("titleBox");
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch(e) {} output(); }
+function fit(ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+function render(focus){
+  tb.querySelectorAll("textarea").forEach(x => x.remove());
+  cur.title.forEach((v, i) => { const ta = document.createElement("textarea"); ta.rows = 1; ta.value = v; ta.setAttribute("aria-label", "제목 " + (i + 1) + "번째 줄");
+    ta.addEventListener("input", () => { cur.title[i] = ta.value.replace(/\n/g, ""); save(); }); tb.appendChild(ta); });
+  list.innerHTML = "";
+  cur.lines.forEach((l, i) => {
+    const d = document.createElement("div"); d.className = "cue" + (l.t !== l.o ? " changed" : "");
+    d.innerHTML = '<div class="meta"><b>#' + (i + 1) + '</b><br><span class="sec ' + l.sec + '">' + l.sec + '</span></div><div><div class="row"><textarea rows="1" aria-label="' + (i + 1) + '번째 줄"></textarea><button class="mini add" title="아래에 줄 추가" aria-label="아래에 줄 추가">＋</button><button class="mini del" title="이 줄 지우기" aria-label="이 줄 지우기">✕</button></div><div class="scene"></div></div>';
+    const ta = d.querySelector("textarea"); ta.value = l.t;
+    const sc = d.querySelector(".scene");
+    const info = () => { const n = ta.value.replace(/\s/g, "").length; sc.textContent = (l.scene ? "🎞 " + l.scene + " · " : "🎞 새 줄(화면은 제가 골라요) · ") + n + "자" + (n > 22 ? " · 조금 길어요" : ""); d.classList.toggle("changed", ta.value !== l.o); };
+    ta.addEventListener("input", () => { l.t = ta.value; fit(ta); info(); save(); });
+    ta.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault(); const a = ta.value.slice(0, ta.selectionStart).trimEnd(), b = ta.value.slice(ta.selectionEnd).trimStart();
+      l.t = a; cur.lines.splice(i + 1, 0, {sec: l.sec, t: b, scene: "", o: ""}); save(); render(i + 1);
+    });
+    d.querySelector(".add").addEventListener("click", () => { cur.lines.splice(i + 1, 0, {sec: l.sec, t: "", scene: "", o: ""}); save(); render(i + 1); });
+    d.querySelector(".del").addEventListener("click", () => { cur.lines.splice(i, 1); save(); render(); });
+    list.appendChild(d); fit(ta); info();
+    if (focus === i) { ta.focus(); ta.setSelectionRange(0, 0); }
+  });
+  output();
+}
+function output(){
+  const L = cur.lines.filter(l => l.t.trim());
+  document.getElementById("stat").textContent = L.length + "줄";
+  document.getElementById("out").value = "제목: " + cur.title.map(x => x.trim()).filter(Boolean).join(" / ") + "\n" + L.map((l, i) => (i + 1) + " [" + l.sec + "] " + l.t.trim().replace(/\n/g, " ")).join("\n");
+}
+document.getElementById("done").addEventListener("click", async () => {
+  const text = "[대본 수정 완료] " + ORIG.id + "\n" + document.getElementById("out").value; const btn = document.getElementById("done");
+  try {
+    const c = await claude.use("comments"); if (!c) throw new Error("none");
+    btn.disabled = true; const anchor = await c.anchorFor(document.querySelector("header")); let ok = false;
+    try { if ((await c.canSendToClaude()) === "available") { await c.sendToClaude({ anchor, text }); ok = true; } } catch(e) {}
+    if (!ok) { await c.create({ anchor, text }); }
+    toast(ok ? "클로드에게 보냈어요! 영상에 반영 중이에요 🎬" : "댓글로 남겼어요. 자동 반영이 안 되면 채팅에 '수정 완료'라고 알려 주세요 🙏");
+  } catch(e) { try { await navigator.clipboard.writeText(text); } catch(_) {} toast("자동 전송이 안 돼서 대본을 복사했어요. 채팅에 붙여넣어 주세요 🙏"); }
+  btn.disabled = false;
+});
+document.getElementById("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(document.getElementById("out").value); toast("복사했어요 📋"); } catch(e) { toast("복사가 안 됐어요. 아래 수정본을 직접 선택해 주세요"); } });
+let armed = 0;
+document.getElementById("resetAll").addEventListener("click", () => { if (Date.now() - armed > 4000) { armed = Date.now(); toast("한 번 더 누르면 처음 대본으로 돌아가요"); return; }
+  cur = {title: ORIG.title.slice(), lines: ORIG.lines.map(l => ({sec: l.sec, t: l.t, scene: l.scene, o: l.t}))}; save(); render(); });
+function toast(m){ let t = document.getElementById("toast"); if(!t){ t = document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw"; document.body.appendChild(t);} t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
+render();
+</script>
+</body>
+</html>
