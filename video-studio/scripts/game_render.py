@@ -3,7 +3,7 @@
   - 입력은 캡컷에서 배치가 끝난 720×1280 영상(검은 배경 + 제목 + 게임 화면 + 누끼 얼굴).
   - 자막.txt: 편집기 형식 'm:ss.s ~ m:ss.s'. 이모지 👏 는 3D 이모지 그림으로 그린다.
   - 엔딩 시작초를 안 주면 마지막 자막이 뜰 때부터 끝까지 띄운다."""
-import sys, re, subprocess
+import sys, re, subprocess, os, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 SRC, SUB, OUT = sys.argv[1:4]
@@ -11,6 +11,9 @@ END_TXT = sys.argv[4] if len(sys.argv) > 4 else "다음이 궁금하면 팔로�
 W, H, FPS = 720, 1280, 30
 SUB_SIZE, SUB_CY, SUB_MAXW = 33, 876, 660        # 1편 실측: 글자 y 860~890
 END_SIZE, END_CY, END_MAXW = 96, 638, 560        # 게임 화면(y 438~842) 가운데
+CN = os.environ.get("CN") == "1"                 # 중국어판: 자막·엔딩·제목 전부 站酷快乐体
+SUB_FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/ChosunGu.ttf"
+END_FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/font_B.ttf"
 EMOJI = {"👏": "그래픽/3d/clapping_hands_3d.png"}
 
 def tm(m, s): return int(m) * 60 + float(s)
@@ -34,7 +37,7 @@ def runs(t):                                   # 글자/이모지 덩어리로 �
 def sub_layer(t):
     size = SUB_SIZE
     while True:
-        f = ImageFont.truetype("폰트/ChosunGu.ttf", size); es = int(size * 1.15)
+        f = ImageFont.truetype(SUB_FONT, size); es = int(size * 1.15)
         R = runs(t); w = sum(f.getlength(x) if k == "t" else es + 2 for k, x in R)
         if w <= SUB_MAXW or size <= 22: break
         size -= 1
@@ -50,8 +53,8 @@ def sub_layer(t):
 
 def end_layer(t):
     size = END_SIZE
-    while ImageFont.truetype("폰트/font_B.ttf", size).getlength(t) > END_MAXW: size -= 2
-    f = ImageFont.truetype("폰트/font_B.ttf", size)
+    while ImageFont.truetype(END_FONT, size).getlength(t) > END_MAXW: size -= 2
+    f = ImageFont.truetype(END_FONT, size)
     mask = Image.new("L", (W, 200), 0); ImageDraw.Draw(mask).text((W / 2, 100), t, font=f, fill=255, anchor="mm")
     acc = Image.new("L", mask.size, 0)           # 글자 전체를 감싸는 검은 음영
     for grow, blur, op in [(5, 6, 0.9), (2, 2, 1.0)]:
@@ -83,6 +86,13 @@ def gfx_draw(fr, t):
         g = im.resize((s, s), Image.LANCZOS)
         if al < 1: g.putalpha(g.getchannel("A").point(lambda v: int(v * al)))
         fr.alpha_composite(g, (int(cx - s / 2), int(cy - s / 2)))
+# 제목 덮어쓰기(중국어판): 환경변수 TITLE='["줄1","줄2"]' — 원본에 박힌 제목(y 250~430)을 검게 가리고 같은 자리에 새 제목
+TITLE = json.loads(os.environ.get("TITLE", "[]")); TL = None
+if TITLE:
+    TL = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(TL); d.rectangle((0, 250, W, 430), fill=(0, 0, 0, 255))
+    ts = int(os.environ.get("TITLE_SIZE", 60))
+    while max(ImageFont.truetype(END_FONT, ts).getlength(l) for l in TITLE) > 560: ts -= 2
+    for i, l in enumerate(TITLE): d.text((W / 2, 302 + i * 83), l, font=ImageFont.truetype(END_FONT, ts), fill=(255, 255, 255, 255), anchor="mm")
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", SRC, "-vf", f"scale={W}:{H},fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
     "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p",
@@ -94,8 +104,9 @@ while True:
     t = n / FPS; fr = None
     k = next((i for i, c in enumerate(cues) if c[0] <= t < c[1]), None)
     if k is None and t >= cues[-1][0]: k = len(cues) - 1          # 마지막 자막은 끝까지
-    if k is not None or t >= END_T0 or GFX or OVL:
+    if k is not None or t >= END_T0 or GFX or OVL or TL:
         fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
+        if TL: fr.alpha_composite(TL)
         if k is not None: fr.alpha_composite(L[k], (0, SUB_CY - 40))
         gfx_draw(fr, t); ovl_draw(fr, t)
         if t >= END_T0: fr.alpha_composite(E, (0, END_CY - 100))
