@@ -107,7 +107,7 @@ while True:
     if k is not None or t >= END_T0 or GFX or OVL or TL:
         fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
         if TL: fr.alpha_composite(TL)
-        if k is not None: fr.alpha_composite(L[k], (0, SUB_CY - 40))
+        if k is not None and n >= 3: fr.alpha_composite(L[k], (0, SUB_CY - 40))
         gfx_draw(fr, t); ovl_draw(fr, t)
         if t >= END_T0: fr.alpha_composite(E, (0, END_CY - 100))
         buf = fr.convert("RGB").tobytes()
