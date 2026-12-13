@@ -4,7 +4,8 @@
 - 잘라 낸 뒤에도 남는 틈은 앞 자막 끝을 다음 자막 시작까지 늘려서 자막이 항상 떠 있게 한다."""
 import sys, re, subprocess, numpy as np
 vid, src, ovid, odst = sys.argv[1:5]
-TH, MARG, MIN_GAP, MIN_IN = -19.5, 0.07, 0.12, 0.4
+import os
+TH, MARG, MIN_GAP, MIN_IN = -19.5, 0.07, 0.12, float(os.environ.get("MIN_IN", 0.4))
 x = np.frombuffer(subprocess.run(["ffmpeg","-loglevel","error","-i",vid,"-vn","-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout, dtype=np.float32)
 DUR = len(x)/16000
 def db(t):
