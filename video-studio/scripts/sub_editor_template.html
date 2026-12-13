@@ -75,7 +75,7 @@ function render(){
   ORIG.forEach((c, i) => {
     const d = document.createElement("div"); d.className = "cue"; d.dataset.i = i;
     d.innerHTML = '<div class="meta"><b>#' + c.n + '</b><span class="tm">' + fmt(c.s) + ' ~ ' + fmt(c.e) + '</span>' + (AUDIO.startsWith("data:") ? '<br><button type="button" onclick="playCue(' + i + ')">▶ 듣기</button>' : '') + '</div>' +
-      '<div><textarea rows="2" aria-label="자막 ' + c.n + '번"></textarea><div class="row"><label class="emph"><input type="checkbox" class="em"> ⭐ 강조</label><span class="cnt"></span><button class="reset">되돌리기</button></div><div class="emw"></div><div class="prev"></div></div>';
+      '<div><textarea rows="2" aria-label="자막 ' + c.n + '번"></textarea><div class="row"><label class="emph"><input type="checkbox" class="em"> ⭐ 강조</label><span class="cnt"></span><button class="del" style="margin-left:auto;font-size:12px;padding:3px 9px">🗑 줄 삭제</button><button class="reset" style="margin-left:6px">되돌리기</button></div><div class="emw"></div><div class="prev"></div></div>';
     const ta = d.querySelector("textarea"); ta.value = cur[i];
     ta.addEventListener("keydown", e => {
       if (e.key === "Backspace" && !e.isComposing && e.keyCode !== 229 && ta.selectionStart === 0 && ta.selectionEnd === 0 && i > 0) {
@@ -106,6 +106,7 @@ function render(){
       try { localStorage.setItem(EKEY, JSON.stringify(emph)); } catch(e) {}
       update(d, i);
     });
+    d.querySelector(".del").addEventListener("click", () => { cur[i] = ""; ta.value = ""; update(d, i); save(); });
     d.querySelector(".reset").addEventListener("click", () => { cur[i] = ORIG[i].t; ta.value = cur[i]; update(d, i); save(); });
     list.appendChild(d); update(d, i);
   });
