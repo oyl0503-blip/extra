@@ -1,9 +1,12 @@
 """SRT + 단어별 시간(words.json) -> 자막 편집기 HTML 생성.
-사용: python make_sub_editor.py 자막.srt words.json 출력.html
+사용: python make_sub_editor.py 자막.srt words.json 출력.html [원본소리.mp3]
 - words.json: transcribe.py 의 4번째 인자로 만든 [[시작,끝,단어],...] (자막과 같은 영상 타임라인이어야 함)
 - 편집기는 글자가 다른 자막으로 넘어가면 말하는 시점(글자별 시간표)에 맞춰 자막 시간을 자동으로 다시 계산한다."""
 import sys, re, json, difflib
 srt, wjson, out = sys.argv[1:4]
+import base64
+# 선택: 4번째 인자 = 소리 파일(mp3) → 자막마다 ▶ 듣기 버튼 + 상단 플레이어
+AUDIO = ("data:audio/mpeg;base64," + base64.b64encode(open(sys.argv[4], "rb").read()).decode()) if len(sys.argv) > 4 else ""
 cues = []
 for b in open(srt, encoding="utf-8").read().strip().split("\n\n"):
     l = b.split("\n"); g = list(map(int, re.match(r"(\d+):(\d+):(\d+),(\d+) --> (\d+):(\d+):(\d+),(\d+)", l[1]).groups()))
@@ -31,5 +34,5 @@ for k in range(len(S)):                      # 못 맞춘 글자는 앞뒤 글�
         f = (k - (p if p is not None else k)) / max(1, (q if q is not None else k) - (p if p is not None else k)); tt = t0 + (t1 - t0) * f
         ch[k] = [S[k], tt, tt + 0.1]
 tpl = open(__file__.replace("make_sub_editor.py", "sub_editor_template.html"), encoding="utf-8").read()
-html = tpl.replace("__DATA__", json.dumps(cues, ensure_ascii=False)).replace("__CHARS__", json.dumps([[c, round(a, 3), round(b, 3)] for c, a, b in ch], ensure_ascii=False))
+html = tpl.replace("__AUDIO__", AUDIO).replace("__DATA__", json.dumps(cues, ensure_ascii=False)).replace("__CHARS__", json.dumps([[c, round(a, 3), round(b, 3)] for c, a, b in ch], ensure_ascii=False))
 open(out, "w", encoding="utf-8").write(html); print(len(cues), "cues,", len(ch), "chars ->", out)

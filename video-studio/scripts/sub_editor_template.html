@@ -43,6 +43,7 @@ textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line)
     <button id="resetAll">↩︎ 전부 되돌리기</button>
     <span class="stat" id="stat"></span>
   </div>
+  <audio id="aud" controls preload="auto" style="width:100%;margin-top:8px;display:none"></audio>
 </header>
 <main>
   <div class="help">⏱ 글자를 넘기면 <b>자막 시간도 말하는 시점에 맞게 자동으로 조정</b>돼요("⏱ 자동 조정" 표시). 💡 <b>한 자막은 16글자 안쪽</b>이 보기 좋아요(레퍼런스 기준). 길면 넘기고 싶은 글자 <b>앞에 커서를 놓고 Enter</b>를 눌러 다음 자막으로 보내 주세요. (같은 자막 안에서 줄만 바꾸려면 Shift+Enter) 자막 <b>맨 앞에서 Backspace</b>를 누르면 그 자막이 앞 자막 뒤에 붙어요. 노랗게 칠해진 칸이 고친 자막이에요. 강조하고 싶은 줄은 <b>⭐ 강조</b>에 체크하세요(글자를 드래그해 둔 채 체크하면 그 단어만 노랗게 강조돼요). 다 고치셨으면 위의 <b>✅ 수정 완료</b>를 눌러서 채팅에 붙여넣어 주세요.</div>
@@ -53,6 +54,11 @@ textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line)
   </section>
 </main>
 <script>
+const AUDIO = "__AUDIO__";
+const aud = document.getElementById("aud");
+if (AUDIO.startsWith("data:")) { aud.src = AUDIO; aud.style.display = "block"; }
+let stopAt = 0; aud.addEventListener("timeupdate", () => { if (stopAt && aud.currentTime >= stopAt) { aud.pause(); stopAt = 0; } });
+function playCue(i){ const c = ORIG[i]; aud.currentTime = Math.max(0, c.s - 0.1); stopAt = c.e + 0.25; aud.play(); }
 const ORIG = __DATA__;
 const CH = __CHARS__;   // 원래 말소리 기준 글자별 [글자, 시작, 끝]
 const KEY = "subtitle-edit-v1", EKEY = "subtitle-emph-v1";
@@ -68,7 +74,7 @@ function render(){
   list.innerHTML = "";
   ORIG.forEach((c, i) => {
     const d = document.createElement("div"); d.className = "cue"; d.dataset.i = i;
-    d.innerHTML = '<div class="meta"><b>#' + c.n + '</b><span class="tm">' + fmt(c.s) + ' ~ ' + fmt(c.e) + '</span></div>' +
+    d.innerHTML = '<div class="meta"><b>#' + c.n + '</b><span class="tm">' + fmt(c.s) + ' ~ ' + fmt(c.e) + '</span>' + (AUDIO.startsWith("data:") ? '<br><button type="button" onclick="playCue(' + i + ')">▶ 듣기</button>' : '') + '</div>' +
       '<div><textarea rows="2" aria-label="자막 ' + c.n + '번"></textarea><div class="row"><label class="emph"><input type="checkbox" class="em"> ⭐ 강조</label><span class="cnt"></span><button class="reset">되돌리기</button></div><div class="emw"></div><div class="prev"></div></div>';
     const ta = d.querySelector("textarea"); ta.value = cur[i];
     ta.addEventListener("keydown", e => {
