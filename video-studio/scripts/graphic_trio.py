@@ -10,9 +10,11 @@ CN = os.environ.get("CN") == "1"
 FONT = "폰트/ZCOOLKuaiLe-Regular.ttf" if CN else "폰트/Griun_MyoeunHeullim-Rg.ttf"
 IC = lambda n: Image.open(f"그래픽/3d/{n}_3d.png").convert("RGBA")
 ICONS = {k: IC(k) for k in ("flexed_biceps", "brain", "money_bag", "alarm_clock", "lotus", "battery", "low_battery", "halo")}
-ANGEL = Image.open("그래픽/angel_baby.png").convert("RGBA")   # 후킹용 AI 아기 천사(사용자 제공)
+import os
+ANGEL = Image.open(os.environ.get("HOOK_IMG", "그래픽/angel_baby.png")).convert("RGBA")   # 후킹용 AI 아기 천사(사용자 제공)
 SZ = 118; CY = 790; XS = [185, 360, 535]
 YEL = (246, 250, 115, 255)
+HH, HY = int(os.environ.get("HOOK_H", 215)), int(os.environ.get("HOOK_Y", 905))   # 후킹 그래픽 높이/세로 위치(제목이 커서 배너가 내려가면 HOOK_Y를 조절)
 DUR = {"gain": 3.7, "lose": 5.4, "power": 3.2, "hook": 3.4}
 TXT = {
  "gain": [("육체", "身体"), ("정신", "精神"), ("금전", "金钱")],
@@ -103,9 +105,9 @@ def layer(kind, t):
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
     elif kind == "hook":      # 시작 3초 안 후킹: AI로 그린 아기 천사(글자 없음), 통통 튀며 등장만(둥둥·기울임 없음)
         sc = pop(t / 0.5); fl = 0   # 후킹 그래픽은 둥둥 효과 없이 가만히(사용자 요청)
-        im = ANGEL.resize((max(2, int(ANGEL.width * 215 / ANGEL.height * sc * S)), max(2, int(215 * sc * S))), Image.LANCZOS)
+        im = ANGEL.resize((max(2, int(ANGEL.width * HH / ANGEL.height * sc * S)), max(2, int(HH * sc * S))), Image.LANCZOS)
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
-        x, y = int(W * S / 2 - im.width / 2), int((905 + fl) * S - im.height / 2)
+        x, y = int(W * S / 2 - im.width / 2), int((HY + fl) * S - im.height / 2)
         L.alpha_composite(sh, (x, y + 6 * S)); L.alpha_composite(im, (x, y))
     else:
         bx, by = 160, 800

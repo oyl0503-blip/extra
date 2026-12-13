@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 SRC, SRT, OUT = sys.argv[1:4]
 T1 = sys.argv[4] if len(sys.argv) > 4 else "고수를 너무 믿지 마세요"
 T2 = ""
+if "\\n" in T1 or "\n" in T1:                      # 제목 두 줄: "첫째 줄\n둘째 줄" (사용자 요청: 긴 제목을 크게)
+    T1, T2 = T1.replace("\\n", "\n").split("\n", 1)
 CAP = sys.argv[5] if len(sys.argv) > 5 else "치과의사 솔직토크"
 def _f(i): return float(sys.argv[i]) if len(sys.argv) > i and sys.argv[i] != '-' else None
 GFX_T0 = _f(6)   # 모션그래픽(암묵지 빙산) 시작 시간(초). 없으면 안 넣음
@@ -99,8 +101,12 @@ def brush_layer(progress):
 
 # ---- 제목 레이어 (타이핑) ----
 ft = font("font_B.ttf", TITLE_SIZE)
-if ft.getlength(T1) > 540:                     # 제목이 화면보다 넓으면(한자 등) 폭에 맞춰 글자 크기를 줄임
-    ft = font("font_B.ttf", int(TITLE_SIZE * 540 / ft.getlength(T1)))
+_wmax = max(ft.getlength(T1), ft.getlength(T2) if T2 else 0)
+if _wmax > 540:                                # 제목이 화면보다 넓으면(한자 등) 폭에 맞춰 글자 크기를 줄임
+    TITLE_SIZE = int(TITLE_SIZE * 540 / _wmax); ft = font("font_B.ttf", TITLE_SIZE)
+if T2:                                         # 두 줄: 줄 간격 1.04배, 배너는 둘째 줄 아래(간격 42px)
+    TITLE_Y = (int(640 - TITLE_SIZE * 0.52), int(640 + TITLE_SIZE * 0.52))
+    CAP_Y = TITLE_Y[1] + TITLE_SIZE // 2 + 42 + 35
 total = len(T1) + len(T2)
 def title_layer(n_chars, cursor):
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
