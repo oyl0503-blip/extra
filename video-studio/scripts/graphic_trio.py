@@ -104,8 +104,15 @@ def layer(kind, t):
             if fall > 0 and a > 0:
                 badge(L, cx + SZ * 0.42, cy - SZ * 0.42, "−", (220, 70, 70), S, a=a)
     elif kind == "hook":      # 시작 3초 안 후킹: AI로 그린 아기 천사(글자 없음), 통통 튀며 등장만(둥둥·기울임 없음)
-        sc = pop(t / 0.5); fl = 0   # 후킹 그래픽은 둥둥 효과 없이 가만히(사용자 요청)
+        sc = pop(t / 0.5); fl = 0   # 기본: 둥둥 효과 없이 가만히(사용자 요청). HOOK_MOVE=1이면 통통 뛰며 좌우로 흔들림(💸 그래픽, 사용자가 "더 움직이게" 요청)
+        rot = 0
+        if os.environ.get("HOOK_MOVE") == "1" and t > 0.35:
+            tt = t - 0.35
+            fl = -26 * abs(math.sin(2 * math.pi * 0.9 * tt))          # 통통 뛰기
+            rot = 9 * math.sin(2 * math.pi * 1.5 * tt)                  # 좌우 흔들림
+            sc *= 1 + 0.07 * math.sin(2 * math.pi * 1.8 * tt)           # 살짝 커졌다 작아졌다
         im = ANGEL.resize((max(2, int(ANGEL.width * HH / ANGEL.height * sc * S)), max(2, int(HH * sc * S))), Image.LANCZOS)
+        if rot: im = im.rotate(rot, resample=Image.BICUBIC, expand=True)
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 90), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(5 * S))
         x, y = int(W * S / 2 - im.width / 2), int((HY + fl) * S - im.height / 2)
         L.alpha_composite(sh, (x, y + 6 * S)); L.alpha_composite(im, (x, y))
