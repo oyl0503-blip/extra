@@ -40,6 +40,7 @@ textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line)
   <div class="bar">
     <button class="primary" id="done">✅ 수정 완료 (영상에 반영)</button>
     <button id="copy">📋 수정본 복사</button>
+    <button id="undoDel" style="display:none">↩︎ 삭제 취소</button>
     <button id="resetAll">↩︎ 전부 되돌리기</button>
     <span class="stat" id="stat"></span>
   </div>
@@ -69,6 +70,8 @@ try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.leng
 const fmt = t => { const m = Math.floor(t/60), s = (t%60).toFixed(1).padStart(4,"0"); return m + ":" + s; };
 const clean = v => v.replace(/[.。]/g, "");   // 마침표 제거 (물음표는 유지)
 const list = document.getElementById("list");
+const delStack = [];
+function undoBtn(){ const b = document.getElementById("undoDel"); b.style.display = delStack.length ? "" : "none"; b.textContent = "↩︎ 삭제 취소 (" + delStack.length + ")"; }
 function lineInfo(v){ const L = v.split("\n"); const over = L.some(x => x.replace(/\s/g,"").length > 16 + 2); return {L, over, many: L.length > 2}; }
 function render(){
   list.innerHTML = "";
@@ -77,6 +80,7 @@ function render(){
     d.innerHTML = '<div class="meta"><b>#' + c.n + '</b><span class="tm">' + fmt(c.s) + ' ~ ' + fmt(c.e) + '</span>' + (AUDIO.startsWith("data:") ? '<br><button type="button" onclick="playCue(' + i + ')">▶ 듣기</button>' : '') + '</div>' +
       '<div><textarea rows="2" aria-label="자막 ' + c.n + '번"></textarea><div class="row"><label class="emph"><input type="checkbox" class="em"> ⭐ 강조</label><span class="cnt"></span><button class="del" style="margin-left:auto;font-size:12px;padding:3px 9px">🗑 줄 삭제</button><button class="reset" style="margin-left:6px">되돌리기</button></div><div class="emw"></div><div class="prev"></div></div>';
     const ta = d.querySelector("textarea"); ta.value = cur[i];
+    if (cur[i] === "" && ORIG[i].t !== "") d.style.display = "none";   // 삭제한 줄은 화면에서 완전히 숨김
     ta.addEventListener("keydown", e => {
       if (e.key === "Backspace" && !e.isComposing && e.keyCode !== 229 && ta.selectionStart === 0 && ta.selectionEnd === 0 && i > 0) {
         e.preventDefault();                                   // 맨 앞에서 지우기 = 이 자막을 앞 자막 뒤에 붙임
@@ -106,7 +110,7 @@ function render(){
       try { localStorage.setItem(EKEY, JSON.stringify(emph)); } catch(e) {}
       update(d, i);
     });
-    d.querySelector(".del").addEventListener("click", () => { cur[i] = ""; ta.value = ""; update(d, i); save(); });
+    d.querySelector(".del").addEventListener("click", () => { delStack.push([i, cur[i]]); cur[i] = ""; ta.value = ""; update(d, i); save(); d.style.display = "none"; undoBtn(); });
     d.querySelector(".reset").addEventListener("click", () => { cur[i] = ORIG[i].t; ta.value = cur[i]; update(d, i); save(); });
     list.appendChild(d); update(d, i);
   });
@@ -198,6 +202,7 @@ document.getElementById("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(o.value); toast("복사했어요! 채팅에 붙여넣어 주세요 ✅"); }
   catch(e) { o.focus(); o.select(); toast("복사가 막혔어요. 아래 수정본을 직접 선택해서 복사해 주세요 🙏"); }
 });
+document.getElementById("undoDel").addEventListener("click", () => { const x = delStack.pop(); if (!x) return; cur[x[0]] = x[1]; save(); render(); undoBtn(); document.querySelector('.cue[data-i="' + x[0] + '"]').scrollIntoView({block:"center"}); });
 document.getElementById("resetAll").addEventListener("click", () => { if (cur.some((v,i)=>v!==ORIG[i].t) && !confirmed()) return; cur = ORIG.map(c => c.t); save(); render(); });
 let armed = 0; function confirmed(){ if (Date.now() - armed < 4000) return true; armed = Date.now(); toast("한 번 더 누르면 모두 처음 상태로 돌아가요"); return false; }
 function toast(m){ let t = document.getElementById("toast"); if(!t){ t = document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw"; document.body.appendChild(t);} t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
