@@ -3,6 +3,8 @@
 사용자는 웰니스 계정(치과의사 솔직토크)을 운영한다. 말투는 따뜻하게(~, !!, ㅎㅎ, 표정 이모지), 문장은 간결하게, 원리 설명은 구체적으로 한다.
 사용자는 PC CapCut으로 마무리 편집한다. 우리는 **1차 편집본(완성 스타일 포함)** 을 만들어 준다. 규칙은 모두 사용자가 직접 확정한 것이다(출처 표기: 사용자 확정/요청).
 
+**먼저 읽을 것**: `지시사항_정리.md`(지금까지의 사용자 지시 요약, 형식별). 세부는 이 문서와 `스타일/*.md`.
+
 ---
 
 ## 🗂️ 스타일 프로필 구분 (사용자 요청)
@@ -146,7 +148,7 @@ FFmpeg, faster-whisper, rembg, yt-dlp, Playwright, Remotion, HyperFrames.
 - Playwright는 `executablePath: '/opt/pw-browsers/chromium'`.
 
 ## 환경 메모
-- 클라우드 컨테이너(세션 종료 시 파일 사라짐). **`git push`는 사용자가 허용했다**: 코드·규칙·번역문·그래픽/효과음 소스는 커밋·푸시(브랜치 `ccr-e08b4c77-fx6aea`), **영상(`완성본/*.mp4`, `원본/`, `레퍼런스/`)과 폰트는 용량·재배포 금지라 올리지 않는다.** 영상은 SendUserFile로 전달하고 사용자에게 보관을 안내한다. Stop 훅의 "untracked files" 알림은 이 제외 항목 때문이라고 짧게 답한다.
+- 클라우드 컨테이너(세션 종료 시 파일 사라짐). **`git push`는 사용자가 허용했다**: 코드·규칙·번역문·그래픽/효과음 소스는 커밋·푸시(현재 작업 브랜치 `ccr-6d0b3939-58tajf`, 세션마다 지정된 브랜치를 따른다), **영상(`완성본/*.mp4`, `원본/`, `레퍼런스/`)과 폰트는 용량·재배포 금지라 올리지 않는다.** 영상은 SendUserFile로 전달하고 사용자에게 보관을 안내한다. Stop 훅의 "untracked files" 알림은 이 제외 항목 때문이라고 짧게 답한다.
 - 외부 호스트는 `update_environment`로 열었다: instagram(+CDN), huggingface(+xethub, cdn), sandollcloud, chosun, noonnu, jsdelivr, opengameart.org, fonts.gstatic.com.
 - 소리를 직접 들을 수는 없다 → 소리 크기 측정·재받아쓰기로 검증하고 사용자에게 "들어보고 알려달라"고 말한다.
 
