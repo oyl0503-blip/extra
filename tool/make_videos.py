@@ -23,6 +23,7 @@ VIDEOS = {
     'fireworks':     dict(master='master_fireworks.mp4',     dim=0.40, out='fireworks_{tag}_4032x1680.mp4'),
     'babysbreath':   dict(master='master_babysbreath.mp4',   dim=0.00, out='babysbreath_{tag}_4032x1680.mp4'),
     'cherryblossom': dict(master='master_cherryblossom.mp4', dim=0.00, out='cherryblossom_{tag}_4032x1680.mp4'),
+    'snow':          dict(master='master_snow.mp4',          dim=0.10, out='snow_{tag}_4032x1680.mp4'),
 }
 
 
@@ -88,7 +89,7 @@ def run(cmd):
         sys.exit('ffmpeg 오류:\n' + r.stderr[-1500:])
 
 
-LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃'}
+LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃', 'snow': '겨울 눈'}
 
 
 def choose():

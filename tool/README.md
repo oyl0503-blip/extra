@@ -1,6 +1,6 @@
 # 펠리체홀 웨딩 영상 템플릿 도구 💍
 
-이름·날짜만 넣으면 4032×1680 영상(웨딩홀 / 불꽃놀이 / 안개꽃 / 벚꽃)을 만들어줘요.
+이름·날짜만 넣으면 4032×1680 영상(웨딩홀 / 불꽃놀이 / 안개꽃 / 벚꽃 / 겨울 눈)을 만들어줘요.
 AI 업스케일은 `masters/`에 이미 끝나 있어서, 글자만 얹으면 되니까 **영상 1개당 약 1분**이에요!
 
 ## 준비 (처음 한 번)
@@ -18,7 +18,7 @@ python make_videos.py --groom "KIM JUNHEE" --bride "OH YERIM" --date "January 30
   번호: 1 4
   ```
 - 메뉴 없이 바로: `--only wedding cherryblossom`
-  (`wedding` `fireworks` `babysbreath` `cherryblossom`)
+  (`wedding` `fireworks` `babysbreath` `cherryblossom` `snow`)
 - 결과는 `out/` 폴더에 저장돼요. (`--out 폴더`로 변경)
 
 ## 먼저 글자 배치만 확인하기 (몇 초)
