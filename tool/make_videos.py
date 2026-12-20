@@ -23,6 +23,8 @@ VIDEOS = {
     'fireworks':     dict(master='master_fireworks.mp4',     dim=0.40, out='fireworks_{tag}_4032x1680.mp4'),
     'babysbreath':   dict(master='master_babysbreath.mp4',   dim=0.00, out='babysbreath_{tag}_4032x1680.mp4'),
     'cherryblossom': dict(master='master_cherryblossom.mp4', dim=0.00, out='cherryblossom_{tag}_4032x1680.mp4'),
+    'fireworks_lilac': dict(master='master_fireworks_lilac.mp4', dim=0.00,
+                            shadow=dict(sh_dilate=3, sh_sigma=3.5, sh_gain=0.38, sh_clamp=0.05, sh_rgb=(0, 0, 0)), out='fireworks_lilac_{tag}_4032x1680.mp4'),
     'snow':          dict(master='master_snow.mp4',          dim=0.10, out='snow_{tag}_4032x1680.mp4'),
 }
 
@@ -41,7 +43,8 @@ def text_width(txt, size, sp):
     return sum(f.getlength(c) for c in txt) + sp * (len(txt) - 1)
 
 
-def build_overlay(lines, dim, shadow=0.9, maxw=1800, cy=0.50):
+def build_overlay(lines, dim, shadow=0.9, maxw=1800, cy=0.50, dim_rgb=(0, 0, 0),
+                  sh_sigma=11, sh_gain=2.0, sh_clamp=0.85, sh_rgb=(0, 0, 0), sh_dilate=0):
     """배경 음영 → 글자 그림자 → 흰 글자 순으로 합성한 RGBA(4032x1680) 이미지를 만든다."""
     k = min(1.0, min(maxw / text_width(t, z, p) for t, z, p, _ in lines))
     cyp = cy * H
@@ -53,7 +56,7 @@ def build_overlay(lines, dim, shadow=0.9, maxw=1800, cy=0.50):
     else:
         m = np.zeros((H, W), np.float32)
     # 알파 합성은 float 로: out_rgb, out_a (straight alpha)
-    rgb = np.zeros((H, W, 3), np.float32)
+    rgb = np.zeros((H, W, 3), np.float32) + np.array(dim_rgb, np.float32) / 255   # 음영 색(기본 검정)
     a_out = m.copy()                       # 검정(0,0,0)
     for txt, sz, sp, dy in lines:
         sz = int(sz * k); sp = sp * k; y = cyp + dy * H
@@ -63,10 +66,11 @@ def build_overlay(lines, dim, shadow=0.9, maxw=1800, cy=0.50):
         bb = im.getbbox()
         assert bb and bb[0] >= CX0 and bb[2] <= CX1, f'가운데 스크린을 벗어나요: {txt} {bb}'
         a = np.asarray(im).astype(np.float32) / 255
-        sh = np.clip(np.asarray(im.filter(ImageFilter.GaussianBlur(11))).astype(np.float32) / 255 * shadow * 2.0, 0, 0.85)
+        src = im.filter(ImageFilter.MaxFilter(2 * sh_dilate + 1)) if sh_dilate else im   # 글자를 살짝 굵게 → 균일하고 얇은 테두리 그림자
+        sh = np.clip(np.asarray(src.filter(ImageFilter.GaussianBlur(sh_sigma))).astype(np.float32) / 255 * shadow * sh_gain, 0, sh_clamp)
         # 그림자(검정) over 현재
         na = sh + a_out * (1 - sh)
-        rgb = rgb * (a_out * (1 - sh) / np.maximum(na, 1e-6))[..., None]
+        rgb = (rgb * (a_out * (1 - sh))[..., None] + np.array(sh_rgb, np.float32) / 255 * sh[..., None]) / np.maximum(na, 1e-6)[..., None]
         a_out = na
         # 흰 글자 over 현재
         na = a + a_out * (1 - a)
@@ -89,7 +93,7 @@ def run(cmd):
         sys.exit('ffmpeg 오류:\n' + r.stderr[-1500:])
 
 
-LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃', 'snow': '겨울 눈'}
+LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃', 'snow': '겨울 눈', 'fireworks_lilac': '불꽃놀이(라일락)'}
 
 
 def choose():
@@ -134,7 +138,7 @@ def main():
 
     for k in keys:
         v = VIDEOS[k]
-        ov = build_overlay(lines, v['dim'])
+        ov = build_overlay(lines, v['dim'], dim_rgb=v.get('dim_rgb', (0, 0, 0)), **v.get('shadow', {}))
         if a.preview:
             # 마스터의 첫 프레임 위에 얹어서 확인
             with tempfile.TemporaryDirectory() as td:
