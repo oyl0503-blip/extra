@@ -24,7 +24,7 @@ VIDEOS = {
     'babysbreath':   dict(master='master_babysbreath.mp4',   dim=0.00, out='babysbreath_{tag}_4032x1680.mp4'),
     'cherryblossom': dict(master='master_cherryblossom.mp4', dim=0.00, out='cherryblossom_{tag}_4032x1680.mp4'),
     'fireworks_lilac': dict(master='master_fireworks_lilac.mp4', dim=0.00,
-                            shadow=dict(sh_dilate=3, sh_sigma=3.5, sh_gain=0.38, sh_clamp=0.05, sh_rgb=(0, 0, 0)), out='fireworks_lilac_{tag}_4032x1680.mp4'),
+                            shadow=dict(sh_dilate=3, sh_sigma=3.5, sh_gain=0.38, sh_clamp=0.15, sh_rgb=(0, 0, 0)), out='fireworks_lilac_{tag}_4032x1680.mp4'),
     'snow':          dict(master='master_snow.mp4',          dim=0.10, out='snow_{tag}_4032x1680.mp4'),
 }
 
