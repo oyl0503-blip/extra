@@ -25,6 +25,8 @@ VIDEOS = {
     'cherryblossom': dict(master='master_cherryblossom.mp4', dim=0.00, out='cherryblossom_{tag}_4032x1680.mp4'),
     'fireworks_lilac': dict(master='master_fireworks_lilac.mp4', dim=0.00,
                             shadow=dict(sh_dilate=2, sh_sigma=6, sh_gain=0.80, sh_clamp=0.40, sh_rgb=(0, 0, 0)), out='fireworks_lilac_{tag}_4032x1680.mp4'),
+    'lake':          dict(master='master_lake.mp4',          dim=0.00,
+                            shadow=dict(sh_dilate=2, sh_sigma=6, sh_gain=0.80, sh_clamp=0.40, sh_rgb=(0, 0, 0)), out='lake_{tag}_4032x1680.mp4'),
     'snow':          dict(master='master_snow.mp4',          dim=0.10, out='snow_{tag}_4032x1680.mp4'),
 }
 
@@ -93,7 +95,7 @@ def run(cmd):
         sys.exit('ffmpeg 오류:\n' + r.stderr[-1500:])
 
 
-LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃', 'snow': '겨울 눈', 'fireworks_lilac': '불꽃놀이(라일락)'}
+LABELS = {'wedding': '웨딩홀', 'fireworks': '불꽃놀이', 'babysbreath': '안개꽃', 'cherryblossom': '벚꽃', 'snow': '겨울 눈', 'fireworks_lilac': '불꽃놀이(라일락)', 'lake': '호수'}
 
 
 def choose():
