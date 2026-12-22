@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 P = json.load(open(sys.argv[1], encoding="utf-8")); OUT = sys.argv[2]
 W, H, FPS = 720, 1280, 30
 CN = os.environ.get("CN") == "1"          # 중국어판: 제목·자막 전부 站酷快乐体
-ZC = "폰트/ZCOOLKuaiLe-Regular.ttf"
+ZC = os.environ.get("CN_FONT", "폰트/ZCOOLKuaiLe-Regular.ttf")
 SUB_FONT, SUB_SIZE, SUB_CY, SUB_MAXW = (ZC if CN else "폰트/ChosunGu.ttf"), int(os.environ.get("SUB_SIZE", 30)), int(os.environ.get("SUB_CY", 640)), 580
 TITLE_FONT, TITLE_SIZE, TITLE_CY, TITLE_GAP = (ZC if CN else "폰트/font_B.ttf"), int(os.environ.get("TITLE_SIZE", 104)), 640, 1.12
 def halo(mask, rings):
@@ -51,6 +51,8 @@ def title_layer(lines):                       # 계단식 배열(사용자 지�
     for i, l in enumerate(lines):
         if i == len(T) - 1 and len(T) > 1: d.text((x0 + w1 - f.getlength(T[i]), y0 + i * lh), l, font=f, fill=255, anchor="lm")
         else: d.text((x0 + (TITLE_SIZE * 0.12 if i else 0), y0 + i * lh), l, font=f, fill=255, anchor="lm")
+    if P.get("subtitle"):                     # 소제목(사용자 요청): 제목 아래 가운데, 작은 글씨. 제목과 함께 처음부터 보인다
+        d.text((W / 2, y0 + (len(T) - 1) * lh + TITLE_SIZE * 1.25), P["subtitle"], font=ImageFont.truetype(TITLE_FONT, int(TITLE_SIZE * 0.44)), fill=255, anchor="mm")
     tx = Image.new("RGBA", (W, H), (255, 255, 255, 0)); tx.putalpha(mask)
     return Image.alpha_composite(halo(mask, [(5, 9, 0.7), (2, 3, 0.85)]), tx)
 # 제목 타이핑(사용자 요청: 스토리텔링 릴스는 제목이 시작될 때 키보드 소리): 0.3초부터 글자당 0.09초, 줄 사이 0.18초 쉼, 글자마다 realkey
